@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+<meta charset="UTF-8">
+<title>My Budget kz — Жоба есебі</title>
+<style>
+  @page { size: A4; margin: 13mm 15mm; }
+  body { font-family: "Segoe UI", Arial, sans-serif; color: #1b2422; line-height: 1.38; font-size: 9.8pt; }
+  h1 { color: #0F7B6C; border-bottom: 2px solid #0F7B6C; padding-bottom: 5px; margin: 0 0 10px; font-size: 16pt; }
+  h2 { color: #0F7B6C; margin: 13px 0 6px; font-size: 12pt; }
+  .meta { background: #f2f7f6; border-left: 4px solid #0F7B6C; padding: 9px 14px; margin: 10px 0; border-radius: 4px; }
+  .meta p { margin: 3px 0; }
+  table { width: 100%; border-collapse: collapse; margin: 6px 0 10px; font-size: 9.3pt; }
+  tr { break-inside: avoid; }
+  th, td { border: 1px solid #cbd5d2; padding: 6px 8px; text-align: left; vertical-align: top; }
+  th { background: #e6f2ef; color: #0b4f45; }
+  ul { margin: 5px 0 10px; padding-left: 20px; }
+  li { margin-bottom: 4px; }
+  code { background: #eef3f2; padding: 1px 4px; border-radius: 3px; font-family: Consolas, monospace; font-size: 8.8pt; }
+  .badge { display: inline-block; background: #0F7B6C; color: #fff; padding: 2px 8px; border-radius: 10px; font-size: 8.5pt; }
+  .note { background: #fff9eb; border: 1px solid #f0d599; padding: 8px 12px; border-radius: 4px; font-size: 9.2pt; }
+</style>
+</head>
+<body>
+  <h1>My Budget kz — Топтық жоба есебі</h1>
+
+  <div class="meta">
+    <p><strong>Пән:</strong> Android мобильді қолданба жасау (Kotlin, Android Studio)</p>
+    <p><strong>Тақырып №1:</strong> Мультивалютты жеке қаржы есебі (Room, API бағамдары, <code>groupingBy</code> аналитика)</p>
+    <p><strong>GitHub репозиторийі:</strong> <a href="https://github.com/Cerik222/My-Budget-kz-app">https://github.com/Cerik222/My-Budget-kz-app</a></p>
+    <p><strong>APK файлдары:</strong> Release (R8 қосулы) — <code>app-release.apk</code> (1.54 МБ) | Debug — <code>app-debug.apk</code> (17.91 МБ)</p>
+    <p><strong>Құрастыру және тестілеу:</strong> <span class="badge">22 / 22 JUnit тест сәтті</span> &nbsp; <span class="badge">R8 Release BUILD SUCCESSFUL</span></p>
+  </div>
+
+  <h2>1. Команда құрамы және рөлдер бөлінісі</h2>
+  <table>
+    <thead>
+      <tr>
+        <th>Қатысушы</th>
+        <th>GitHub аккаунты</th>
+        <th>Жауапкершілік аймағы</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><strong>Бақытбек</strong></td>
+        <td><code>Cerik222</code></td>
+        <td>Room дерекқоры (<code>MyBudgetDatabase</code> v2, <code>TransactionEntity</code>, <code>TransactionDao</code>, <code>Converters</code>, <code>MIGRATION_1_2</code>), <code>OfflineTransactionRepository</code>, <code>Extensions</code>, Басты экран (<code>HomeScreen</code>), Операция қосу (<code>AddTransactionScreen</code>).</td>
+      </tr>
+      <tr>
+        <td><strong>Нұрасыл</strong></td>
+        <td><code>tiderk2-source</code></td>
+        <td>Желі қабаты: OkHttp (10 с таймаут, релизде лог өшірулі), Retrofit + Gson (<code>open.er-api.com</code>), <code>RateEntity</code>/<code>RateDao</code>, <code>retryWithBackoff</code>, <code>NetworkRatesRepository</code> (offline-first), Бағам және конвертер экраны, <code>CurrencyPicker</code>, Профиль және <code>WorkManager</code> (<code>RatesSyncWorker</code>), желі тесттері.</td>
+      </tr>
+      <tr>
+        <td><strong>Нұрдаулет</strong></td>
+        <td><code>Nurdau2499</code></td>
+        <td><code>CurrencyConverter</code>, санаттық аналитика (<code>groupingBy { ... }.fold(...)</code>) және қаржылық кеңестер, ортақ UI компоненттері (<code>LoadingView</code>, <code>ErrorView</code>, <code>EmptyView</code>, <code>Labels</code>), жарық/қараңғы тақырып және <code>@Preview</code>, <code>StrictMode</code>, <code>LeakCanary</code>, R8 релиз және PDF есеп.</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <h2>2. Архитектура және дәріс талаптарының орындалуы</h2>
+  <ul>
+    <li><strong>Архитектура (15-дәріс):</strong> MVVM (<code>ViewModel</code> + <code>StateFlow</code> + <code>SharedFlow</code> + <code>sealed class UiState</code>), қолмен DI (<code>AppContainer</code> және <code>AppViewModelProvider</code>).</li>
+    <li><strong>Offline-first және бірыңғай деректер көзі (13-дәріс):</strong> экрандар деректі тек Room дерекқорынан (<code>Flow</code>) оқиды. Интернет өшкен кезде қолданба құламайды, кэштелген деректерді және «Қайталау» батырмасы бар түсінікті хабарламаны көрсетеді.</li>
+    <li><strong>Қателер мен таймаутты өңдеу (10, 13-дәріс):</strong> <code>withTimeoutOrNull</code>, <code>retryWithBackoff</code> (тек <code>IOException</code> кезінде қайталайды, <code>CancellationException</code> жұтылмайды), <code>HttpException</code>, <code>SocketTimeoutException</code> және бос жауап бөлек <code>AppError</code> түрлеріне түрлендіріледі.</li>
+    <li><strong>Фондық синхрондау (8-дәріс):</strong> <code>RatesSyncWorker</code> (<code>CoroutineWorker</code>) 12 сағат сайын <code>NetworkType.CONNECTED</code> шартымен және <code>ExistingPeriodicWorkPolicy.KEEP</code> саясатымен іске қосылады.</li>
+    <li><strong>UI/UX (11–12-дәріс):</strong> 4 негізгі бөлім (Басты, Аналитика, Бағам, Профиль) + Операция қосу экраны; <code>collectAsStateWithLifecycle()</code>, <code>debounce(300)</code> іздеу, <code>Snackbar</code> «Қайтару», жарық және қараңғы режимдер.</li>
+  </ul>
+
+  <h2>3. Тестілеу және өнімділік (25 балл критерийі)</h2>
+  <table>
+    <thead>
+      <tr>
+        <th>Тексеру түрі</th>
+        <th>Нәтиже</th>
+        <th>Мәліметтер</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>JUnit тесттері (<code>./gradlew testDebugUnitTest</code>)</td>
+        <td><strong>22 / 22 сәтті</strong></td>
+        <td><code>NetworkAndRetryTest</code> (11), <code>DomainAndUtilsTest</code> (7), <code>ViewModelsTest</code> (4) — Fake репозиторийлер және <code>runTest</code>.</td>
+      </tr>
+      <tr>
+        <td>R8 релиз оңтайландыруы (<code>./gradlew assembleRelease</code>)</td>
+        <td><strong>Сәтті (11x кішірейді)</strong></td>
+        <td>Debug APK: <strong>17.91 МБ</strong> → Release APK (R8): <strong>1.54 МБ</strong>. <code>proguard-rules.pro</code> ішінде DTO, Entity және enum-дар қорғалған.</td>
+      </tr>
+      <tr>
+        <td>Жад ағуы мен профайлинг</td>
+        <td><strong>Құралдар қосылған</strong></td>
+        <td><code>StrictMode</code> (debug <code>MyBudgetApp</code>) және <code>LeakCanary 2.14</code> (<code>debugImplementation</code>) қосылған.</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <div class="note">
+    <strong>Құрылғыда/эмуляторда түсірілетін қосымша скриншоттар (қорғау алдында қосуға арналған):</strong>
+    <code>docs/screenshots/leakcanary.png</code> (0 утечек), <code>docs/screenshots/memory_profiler.png</code> (Android Studio Memory Profiler), <code>docs/screenshots/database_inspector.png</code> (Room кестелері) және Logcat <code>Displayed</code> (cold start 5 өлшем).
+  </div>
+
+  <h2>4. ЖИ құралдарын қолдану туралы декларация (ПМУА 007-26 регламенті)</h2>
+  <table>
+    <thead>
+      <tr>
+        <th>Параметр</th>
+        <th>Мазмұны</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><strong>Қолданылған ЖИ құралдары</strong></td>
+        <td>Google Antigravity (Gemini) және код көмекші құралдары.</td>
+      </tr>
+      <tr>
+        <td><strong>Қандай тапсырмалар үшін қолданылды</strong></td>
+        <td>Жобаның бастапқы MVVM құрылымын жоспарлау, Room/Retrofit/WorkManager шаблон кодын жазу, JUnit тесттерінің құрылымын дайындау, кодтың курс дәрістеріне (2–15 дәрістер) сәйкестігін тексеру және құжаттаманы рәсімдеу.</td>
+      </tr>
+      <tr>
+        <td><strong>Команданың дербес өңдеуі мен тексеруі</strong></td>
+        <td>Әр қатысушы өз модулінің кодын дәріс материалдарымен салыстырып тексерді, жеке GitHub тармақтары мен Pull Request арқылы өзгерістер енгізді (тесттерді кеңейту, қаржылық кеңестер, жарық/қараңғы тақырып және <code>@Preview</code>), <code>./gradlew testDebugUnitTest</code> және R8 release жинауын орындады.</td>
+      </tr>
+    </tbody>
+  </table>
+</body>
+</html>
