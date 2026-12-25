@@ -7,6 +7,7 @@ import kz.mybudget.domain.model.TransactionType
 import java.time.Instant
 import java.time.YearMonth
 import java.time.ZoneId
+import kotlin.math.roundToInt
 
 /** USD арқылы валюта айырбастау (таза Kotlin). */
 object CurrencyConverter {
@@ -35,13 +36,28 @@ data class CategoryShare(
     val percent: Float
 )
 
+/** Қарапайым қаржылық кеңестер (3-дәріс: sealed class). */
+sealed class AnalyticsInsight {
+    /** Ең көп шығыс кеткен санат және оның пайызы. */
+    data class TopExpenseCategory(
+        val category: Category,
+        val percent: Int
+    ) : AnalyticsInsight()
+
+    /** Кірістен сақталған жинақ үлесі (%) — теріс болса, шығыс кірістен асты. */
+    data class SavingsRate(
+        val percent: Int
+    ) : AnalyticsInsight()
+}
+
 /** Аналитика қорытындысы. */
 data class AnalyticsSummary(
     val income: Double,
     val expense: Double,
     val balance: Double,
     val categories: List<CategoryShare>,
-    val skippedCount: Int
+    val skippedCount: Int,
+    val insights: List<AnalyticsInsight> = emptyList()
 )
 
 /** 4-дәріс: groupingBy { ... }.fold(...) арқылы санат бойынша шығыс аналитикасы. */
@@ -94,6 +110,31 @@ object Analytics {
                 CategoryShare(cat, sum, pct)
             }
 
-        return AnalyticsSummary(income, expense, income - expense, shares, skipped)
+        val baseSummary = AnalyticsSummary(income, expense, income - expense, shares, skipped)
+        return baseSummary.copy(insights = buildInsights(baseSummary))
+    }
+
+    /** Қорытынды бойынша қарапайым қаржылық кеңестерді құрастыру. */
+    fun buildInsights(summary: AnalyticsSummary): List<AnalyticsInsight> {
+        val result = mutableListOf<AnalyticsInsight>()
+
+        // 1. Ең көп шығыс кеткен санат (тізім кему ретімен сұрыпталған)
+        val topCategory = summary.categories.firstOrNull()
+        if (topCategory != null && topCategory.amount > 0.0) {
+            result.add(
+                AnalyticsInsight.TopExpenseCategory(
+                    category = topCategory.category,
+                    percent = topCategory.percent.roundToInt()
+                )
+            )
+        }
+
+        // 2. Жинақ үлесі: (кіріс - шығыс) / кіріс * 100%
+        if (summary.income > 0.0) {
+            val savingsPercent = (((summary.income - summary.expense) / summary.income) * 100.0).roundToInt()
+            result.add(AnalyticsInsight.SavingsRate(percent = savingsPercent))
+        }
+
+        return result
     }
 }

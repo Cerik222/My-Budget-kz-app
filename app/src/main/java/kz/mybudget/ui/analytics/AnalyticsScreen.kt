@@ -13,7 +13,12 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.TrendingUp
+import androidx.compose.material.icons.filled.Lightbulb
+import androidx.compose.material.icons.filled.Savings
 import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ElevatedCard
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
@@ -45,6 +50,7 @@ import kz.mybudget.data.repository.RatesRepository
 import kz.mybudget.data.repository.SettingsRepository
 import kz.mybudget.data.repository.TransactionRepository
 import kz.mybudget.domain.Analytics
+import kz.mybudget.domain.AnalyticsInsight
 import kz.mybudget.domain.AnalyticsSummary
 import kz.mybudget.domain.CurrencyConverter
 import kz.mybudget.domain.Period
@@ -200,9 +206,75 @@ fun AnalyticsScreen(
                                 }
                             }
                         }
+
+                        // Қаржылық кеңестер (11-дәріс: Material 3 Card, Canvas-сыз)
+                        if (uiState.summary.insights.isNotEmpty()) {
+                            item(key = "insights_header") {
+                                Text(
+                                    text = stringResource(R.string.analytics_insights_title),
+                                    style = MaterialTheme.typography.titleMedium,
+                                    fontWeight = FontWeight.SemiBold,
+                                    modifier = Modifier.padding(top = 4.dp)
+                                )
+                            }
+                            items(
+                                items = uiState.summary.insights,
+                                key = { it::class.java.simpleName }
+                            ) { insight ->
+                                AnalyticsInsightCard(insight = insight)
+                            }
+                        }
                     }
                 }
             }
+        }
+    }
+}
+
+/** Қаржылық кеңес карточкасы (Material 3 Card). */
+@Composable
+private fun AnalyticsInsightCard(insight: AnalyticsInsight) {
+    val (icon, text) = when (insight) {
+        is AnalyticsInsight.TopExpenseCategory -> Icons.Filled.Lightbulb to stringResource(
+            R.string.analytics_insight_top_category,
+            insight.category.label(),
+            insight.percent
+        )
+
+        is AnalyticsInsight.SavingsRate -> if (insight.percent >= 0) {
+            Icons.Filled.Savings to stringResource(
+                R.string.analytics_insight_savings_positive,
+                insight.percent
+            )
+        } else {
+            Icons.AutoMirrored.Filled.TrendingUp to stringResource(
+                R.string.analytics_insight_savings_negative
+            )
+        }
+    }
+
+    Card(
+        modifier = Modifier.fillMaxWidth(),
+        colors = CardDefaults.cardColors(
+            containerColor = MaterialTheme.colorScheme.secondaryContainer
+        )
+    ) {
+        Row(
+            modifier = Modifier.fillMaxWidth().padding(14.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Icon(
+                imageVector = icon,
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.primary,
+                modifier = Modifier.size(22.dp)
+            )
+            Spacer(Modifier.width(12.dp))
+            Text(
+                text = text,
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSecondaryContainer
+            )
         }
     }
 }

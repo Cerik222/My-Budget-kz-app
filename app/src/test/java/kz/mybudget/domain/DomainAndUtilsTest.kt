@@ -59,6 +59,52 @@ class DomainAndUtilsTest {
     }
 
     @Test
+    fun analytics_buildsTopCategoryAndPositiveSavingsInsights() {
+        val dec = LocalDate.of(2026, 12, 20).atStartOfDay(zone).toInstant().toEpochMilli()
+        val txs = listOf(
+            Transaction(1, 50000.0, "KZT", TransactionType.INCOME, Category.SALARY, dateMillis = dec),
+            Transaction(2, 20000.0, "KZT", TransactionType.EXPENSE, Category.FOOD, dateMillis = dec),
+            Transaction(3, 10000.0, "KZT", TransactionType.EXPENSE, Category.TRANSPORT, dateMillis = dec)
+        )
+
+        val summary = Analytics.calculate(txs, rates, "KZT", Period.THIS_MONTH, dec, zone)
+        assertEquals(2, summary.insights.size)
+        assertEquals(AnalyticsInsight.TopExpenseCategory(Category.FOOD, 67), summary.insights[0])
+        assertEquals(AnalyticsInsight.SavingsRate(40), summary.insights[1])
+    }
+
+    @Test
+    fun analytics_buildsNegativeSavingsInsightWhenExpenseExceedsIncome() {
+        val dec = LocalDate.of(2026, 12, 20).atStartOfDay(zone).toInstant().toEpochMilli()
+        val txs = listOf(
+            Transaction(1, 20000.0, "KZT", TransactionType.INCOME, Category.SALARY, dateMillis = dec),
+            Transaction(2, 30000.0, "KZT", TransactionType.EXPENSE, Category.HOUSING, dateMillis = dec)
+        )
+
+        val summary = Analytics.calculate(txs, rates, "KZT", Period.THIS_MONTH, dec, zone)
+        val savings = summary.insights.filterIsInstance<AnalyticsInsight.SavingsRate>().single()
+        assertEquals(-50, savings.percent)
+    }
+
+    @Test
+    fun analytics_buildInsights_skipsSavingsWhenNoIncome() {
+        val emptySummary = AnalyticsSummary(0.0, 0.0, 0.0, emptyList(), 0)
+        assertTrue(Analytics.buildInsights(emptySummary).isEmpty())
+
+        val expenseOnly = AnalyticsSummary(
+            income = 0.0,
+            expense = 15000.0,
+            balance = -15000.0,
+            categories = listOf(CategoryShare(Category.FOOD, 15000.0, 100f)),
+            skippedCount = 0
+        )
+        assertEquals(
+            listOf(AnalyticsInsight.TopExpenseCategory(Category.FOOD, 100)),
+            Analytics.buildInsights(expenseOnly)
+        )
+    }
+
+    @Test
     fun mappersAndConverters_roundTripCleanly() {
         val conv = Converters()
         Category.entries.forEach { assertEquals(it, conv.toCategory(conv.fromCategory(it))) }
