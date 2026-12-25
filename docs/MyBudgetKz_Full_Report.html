@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+<meta charset="UTF-8">
+<title>My Budget kz — Толық командалық есеп (1-күн қорытындысы)</title>
+<style>
+  @page { size: A4; margin: 13mm 14mm; }
+  body { font-family: "Segoe UI", Arial, sans-serif; color: #1b2422; line-height: 1.38; font-size: 9.5pt; }
+  h1 { color: #0F7B6C; border-bottom: 2.5px solid #0F7B6C; padding-bottom: 5px; margin: 0 0 8px; font-size: 16pt; }
+  h2 { color: #0F7B6C; margin: 14px 0 6px; font-size: 12pt; border-left: 4px solid #0F7B6C; padding-left: 8px; }
+  h3 { color: #0b4f45; margin: 10px 0 4px; font-size: 10.3pt; }
+  .meta { background: #f2f7f6; border: 1px solid #cde2dd; border-left: 4px solid #0F7B6C; padding: 9px 13px; margin: 8px 0 12px; border-radius: 4px; }
+  .meta p { margin: 3px 0; }
+  .badge { display: inline-block; background: #0F7B6C; color: #fff; padding: 2px 8px; border-radius: 10px; font-size: 8.3pt; font-weight: 600; margin-right: 4px; }
+  .badge-warn { background: #b7791f; }
+  table { width: 100%; border-collapse: collapse; margin: 6px 0 10px; font-size: 8.9pt; }
+  tr { break-inside: avoid; }
+  th, td { border: 1px solid #cbd5d2; padding: 5px 7px; text-align: left; vertical-align: top; }
+  th { background: #e6f2ef; color: #0b4f45; }
+  ul { margin: 4px 0 8px; padding-left: 18px; }
+  li { margin-bottom: 3px; }
+  code { background: #eef3f2; padding: 1px 4px; border-radius: 3px; font-family: Consolas, monospace; font-size: 8.4pt; }
+  .gallery { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; margin: 8px 0 10px; }
+  .shot { width: 30%; text-align: center; break-inside: avoid; border: 1px solid #d7e2df; border-radius: 8px; padding: 6px; background: #fafcfb; }
+  .shot img { width: 100%; height: auto; border-radius: 6px; border: 1px solid #dfe7e5; }
+  .shot .cap { font-size: 8.3pt; color: #364945; margin-top: 4px; font-weight: 600; }
+  .page-break { page-break-before: always; }
+  .box { background: #fff9eb; border: 1px solid #f0d599; padding: 8px 12px; border-radius: 4px; font-size: 9pt; margin: 8px 0; }
+</style>
+</head>
+<body>
+  <h1>My Budget kz — Толық командалық есеп (1-күн қорытындысы, 25.12.2026)</h1>
+
+  <div class="meta">
+    <p><strong>Пән / Тақырып №1:</strong> Android мобильді қолданба жасау (Kotlin, Jetpack Compose) — <em>Мультивалютты жеке қаржы есебі</em></p>
+    <p><strong>Негізгі таза репозиторий:</strong> <a href="https://github.com/Cerik222/My-Budget-kz-app">https://github.com/Cerik222/My-Budget-kz-app</a> &nbsp;|&nbsp; <strong>Пакет:</strong> <code>kz.mybudget</code> &nbsp;|&nbsp; <strong>Gradle JDK:</strong> 21</p>
+    <p><strong>Стек (тек 2–15 дәрістер):</strong> Compose + Material 3, Navigation Compose, MVVM (StateFlow/SharedFlow, <code>combine</code> + <code>stateIn</code>), Room v2 + <code>MIGRATION_1_2</code>, OkHttp + Retrofit + Gson (<code>open.er-api.com</code>), WorkManager, қолмен DI (<code>AppContainer</code>), <code>StrictMode</code>, <code>LeakCanary 2.14</code>, R8, JUnit + <code>runTest</code>. <em>(Hilt, Koin, RxJava, Canvas жоқ.)</em></p>
+    <p>
+      <span class="badge">22 / 22 JUnit тест сәтті</span>
+      <span class="badge">Release R8 APK: 1.54 МБ (−91.4%)</span>
+      <span class="badge">5/5 экран эмуляторда тексерілді</span>
+      <span class="badge badge-warn">1-күн мақсаты орындалды</span>
+    </p>
+  </div>
+
+  <h2>1. Команда үлесі және 1-күнде орындалған жұмыстар (25 желтоқсан)</h2>
+  <table>
+    <thead>
+      <tr>
+        <th style="width:15%">Қатысушы</th>
+        <th style="width:20%">Коммиттер / PR</th>
+        <th>Не істелді (нақты файлдар мен нәтиже)</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><strong>Бақытбек</strong><br><code>Cerik222</code><br><em>(репо иесі)</em></td>
+        <td>
+          <code>e14762d</code> (базалық жоба)<br>
+          <code>bcdbcb0</code> (<code>README.md</code>)<br>
+          <code>4b3e7ef</code> (PDF есеп)<br>
+          PR #1, #2, #3 merge
+        </td>
+        <td>
+          <ul>
+            <li>Жаңа таза <code>Cerik222/My-Budget-kz-app</code> репозиторийін ашып, Collaborators қосты, дәрістерге 100% сай толық Android жобасын (<code>kz.mybudget</code>) нөлден құрастырды.</li>
+            <li><strong>Room дерекқоры (13-дәріс):</strong> <code>Entities.kt</code> (<code>transactions</code>, <code>rates</code>), <code>MyBudgetDatabase.kt</code> (<code>version = 2</code>, <code>Converters</code>, <code>TransactionDao</code>, <code>RateDao</code>, <code>MIGRATION_1_2</code>), <code>OfflineTransactionRepository</code>.</li>
+            <li><strong>Утилиталар және экрандар:</strong> <code>Extensions.kt</code> (<code>toAmountOrNull</code>, <code>formatMoney</code>, <code>toDateText</code>), <code>HomeScreen.kt</code> (баланс, кіріс/шығыс, өшіру + <code>Snackbar</code> «Қайтару»), <code>AddTransactionScreen.kt</code> (валидация, <code>CurrencyPicker</code>, <code>FilterChip</code>), <code>AppContainer.kt</code>, <code>AppViewModelProvider.kt</code>, <code>MyBudgetApp.kt</code> (debug <code>StrictMode</code> + <code>RatesSyncWorker</code>).</li>
+            <li>Debug және R8 Release APK жинады, эмуляторда барлық 5 экранды тексерді, <code>README.md</code> және біріктірілген есепті дайындады.</li>
+          </ul>
+        </td>
+      </tr>
+      <tr>
+        <td><strong>Нұрасыл</strong><br><code>tiderk2-source</code></td>
+        <td>
+          <strong>PR #1</strong> (<code>009da2f</code>, Merged)<br>
+          <code>nurasyl/network-and-error-tests</code><br>
+          <em>(алдыңғы репода PR #2–#4: Retrofit, RateDao, Retry)</em>
+        </td>
+        <td>
+          <ul>
+            <li><code>NetworkAndRetryTest.kt</code> — <strong>11 JUnit тестін</strong> жазды және тексерді: <code>retryWithBackoff</code> (IOException қайталау, <code>CancellationException</code> жұтпау), <code>HttpException</code> 404/500 → <code>AppError.SERVER</code> (қайталаусыз), <code>SocketTimeoutException</code> және <code>withTimeoutOrNull</code> → <code>AppError.TIMEOUT</code>, офлайн кезде Room кэшінің сақталуы (single source of truth), <code>NetworkModule</code> (10 с таймаут, debug <code>BODY</code> / release <code>NONE</code>), <code>RatesResponseDto</code> JSON парсингі.</li>
+            <li>Желі қабаты (<code>RatesApi</code>, <code>RatesResponseDto</code>, <code>NetworkRatesRepository</code>, <code>Retry</code>, <code>RatesScreen</code>, <code>ProfileScreen</code>, <code>RatesSyncWorker</code>) дәріс үлгілерімен тексерілді.</li>
+          </ul>
+        </td>
+      </tr>
+      <tr>
+        <td><strong>Нұрдаулет</strong><br><code>Nurdau2499</code></td>
+        <td>
+          <strong>PR #2</strong> (<code>947df36</code>, Merged)<br>
+          <strong>PR #3</strong> (<code>02df0f3</code>, Merged)<br>
+          <strong>PR #4</strong> (<code>6fc26fb</code>, Open)
+        </td>
+        <td>
+          <ul>
+            <li><strong>PR #2 (<code>nurdaulet/analytics-insights</code>):</strong> <code>Analytics.kt</code> ішіне <code>sealed class AnalyticsInsight</code> (<code>TopExpenseCategory</code>, <code>SavingsRate</code>) және <code>buildInsights()</code> қосты; <code>AnalyticsScreen.kt</code>-де Material 3 <code>AnalyticsInsightCard</code> (<code>Canvas</code>-сыз) жасады; <code>DomainAndUtilsTest.kt</code>-ке 3 жаңа тест қосты.</li>
+            <li><strong>PR #3 (<code>nurdaulet/theme-previews</code>):</strong> <code>Theme.kt</code> жарық/қараңғы контрастын жақсартты; <code>Theme.kt</code>, <code>CommonUi.kt</code>, <code>AnalyticsScreen.kt</code> үшін Light/Dark/320dp <code>@Preview</code> қосты; <code>MyBudgetNavHost.kt</code> пен аналитикада тар экранда мәтін қабаттаспауын (<code>maxLines = 1</code>, <code>Ellipsis</code>) реттеді.</li>
+            <li><strong>PR #4 (<code>nurdaulet/quality-and-report</code>):</strong> <code>docs/REPORT.md</code> ішіне R8 кестесін, <code>docs/screenshots/</code> құрылымын, cold start кестесін және ПМУА 007-26 бөлімін қосты.</li>
+          </ul>
+        </td>
+      </tr>
+    </tbody>
+  </table>
+
+  <h2>2. Қолданбаның нақты экрандары (Android эмуляторынан тікелей түсірілген)</h2>
+  <p>Қолданба (<code>app-debug.apk</code>) эмуляторда (<code>emulator-5554</code>, 1344×2992) орнатылып, нақты деректермен (кіріс +250 000 ₸, шығыс −45 000 ₸ Тамақ, −15 000 ₸ Көлік) және <code>open.er-api.com</code> тірі API бағамдарымен тексерілді:</p>
+
+  <div class="gallery">
+    <div class="shot">
+      <img src="screenshots/screen_1_home.png" alt="Басты экран">
+      <div class="cap">1. Басты экран (Баланс 190 000 ₸, Room тізімі)</div>
+    </div>
+    <div class="shot">
+      <img src="screenshots/screen_2_add.png" alt="Операция қосу">
+      <div class="cap">2. Операция қосу (валидация, валюта, санаттар)</div>
+    </div>
+    <div class="shot">
+      <img src="screenshots/screen_3_analytics.png" alt="Аналитика">
+      <div class="cap">3. Аналитика (groupingBy 75%/25% + кеңестер)</div>
+    </div>
+    <div class="shot">
+      <img src="screenshots/screen_4_rates.png" alt="Валюта бағамы">
+      <div class="cap">4. Бағам және конвертер (нақты API: 100 USD = 45 874.17 ₸)</div>
+    </div>
+    <div class="shot">
+      <img src="screenshots/screen_5_profile.png" alt="Профиль">
+      <div class="cap">5. Профиль және баптаулар (Offline-first)</div>
+    </div>
+  </div>
+
+  <div class="page-break"></div>
+
+  <h2>3. Тестілеу, R8 өлшемдері және өнімділік көрсеткіштері</h2>
+  <table>
+    <thead>
+      <tr>
+        <th>Тексеру бағыты</th>
+        <th>Нәтиже</th>
+        <th>Нақты деректер</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><strong>JUnit тесттері</strong> (<code>./gradlew testDebugUnitTest</code>, JDK 21)</td>
+        <td><strong>22 / 22 сәтті (0 қате)</strong></td>
+        <td><code>NetworkAndRetryTest</code> (11), <code>DomainAndUtilsTest</code> (7), <code>ViewModelsTest</code> (4). Компилятор ескертулері: 0.</td>
+      </tr>
+      <tr>
+        <td><strong>R8 релиз оңтайландыруы</strong> (<code>./gradlew assembleRelease</code>)</td>
+        <td><strong>−91.4% (11 есе кішірейді)</strong></td>
+        <td>Debug APK: <strong>17.95 МБ</strong> → Release APK (R8 <code>isMinifyEnabled = true</code>, <code>isShrinkResources = true</code>): <strong>1.54 МБ</strong>. <code>proguard-rules.pro</code> ішінде DTO, Entity, enum <code>-keep</code> бар.</td>
+      </tr>
+      <tr>
+        <td><strong>Эмулятордағы Cold Start</strong> (<code>am start -W</code>, 5 өлшем, debug сборка)</td>
+        <td><strong>Орташа: 15.6 с</strong><br><em>(11.2 с – 20.7 с)</em></td>
+        <td>Өлшемдер: 20 744 мс, 17 234 мс, 15 053 мс, 13 838 мс, 11 195 мс (2 эмулятор қатар жұмыс істеп тұрған debug ортада; нақты телефонда / release-те қайта өлшеу ұсынылады).</td>
+      </tr>
+      <tr>
+        <td><strong>Жад және ағын бақылауы</strong> (14-дәріс)</td>
+        <td><strong>Қосылған</strong></td>
+        <td><code>StrictMode</code> (тек <code>BuildConfig.DEBUG</code>) және <code>LeakCanary 2.14</code> (<code>debugImplementation</code>) қосылған.</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <h2>4. Қалған тапсырмалар, тәуекелдер және 2–3 күн жоспары (26–27 желтоқсан)</h2>
+  <table>
+    <thead>
+      <tr>
+        <th>Уақыт / Иесі</th>
+        <th>Нақты қадамдар</th>
+        <th>Тәуекел және бақылау</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><strong>2-күн (26 желтоқсан)</strong><br>Бақытбек (<code>Cerik222</code>)</td>
+        <td>
+          <ul>
+            <li>Нұрдаулеттің ашық тұрған <strong>PR #4</strong>-ін тексеріп <code>main</code>-ге біріктіру (merge).</li>
+            <li>Android Studio-да <strong>Database Inspector</strong> скриншотын (<code>transactions</code>, <code>rates</code>) түсіріп <code>docs/screenshots/database_inspector.png</code> файлына салу.</li>
+            <li>Интернетті өшіріп («Ұшақ» режимі) офлайн сценарийді қолмен тексеру.</li>
+          </ul>
+        </td>
+        <td>Интернетсіз режимде қолданба құламауы және сақталған баланс пен бағам көрінуі тиіс (15 балл).</td>
+      </tr>
+      <tr>
+        <td><strong>2-күн (26 желтоқсан)</strong><br>Нұрасыл (<code>tiderk2-source</code>)</td>
+        <td>
+          <ul>
+            <li><strong>PR #2 (<code>nurasyl/rates-and-profile-ux</code>):</strong> <code>RatesScreen</code> (бос іздеу күйі + негізгі валюталар сүзгісі), <code>ProfileScreen</code> (<code>SharedFlow</code> «Сақталды» <code>Snackbar</code> + <code>@Preview</code>).</li>
+            <li><strong>PR #3 (<code>nurasyl/workmanager-and-docs</code>):</strong> <code>RatesSyncWorker</code> тексеру және есептің желі бөлімін толықтыру.</li>
+          </ul>
+        </td>
+        <td>GitHub тарихында Нұрасылдың 3 бөлек PR-ы болуы 40 балдық рөл үлесін толық жабады.</td>
+      </tr>
+      <tr>
+        <td><strong>2–3 күн (26–27 желтоқсан)</strong><br>Нұрдаулет (<code>Nurdau2499</code>) + Команда</td>
+        <td>
+          <ul>
+            <li><strong>LeakCanary</strong> (0 ағу) және <strong>Memory Profiler</strong> скриншоттарын <code>docs/screenshots/</code> папкасына салу.</li>
+            <li>Барлық PR-дан кейін финалдық <code>./gradlew testDebugUnitTest assembleRelease</code> тексеру.</li>
+            <li>Соңғы PDF есепті шығару және қорғау репетициясы (әр қатысушы өз кодын + 2 теориялық сұраққа жауап береді).</li>
+          </ul>
+        </td>
+        <td>LeakCanary / Profiler скриншоттарынсыз 10 балл, ал ПМУА 007-26 бөлімінсіз 5 балл жоғалуы мүмкін.</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <h2>5. Қорғауға арналған басты сұрақтар (әр қатысушыға 2–3 сұрақ)</h2>
+  <ul>
+    <li><strong>Бақытбек (Room / StateFlow / DI):</strong> (1) <code>@TypeConverter</code> не үшін керек? — SQLite enum сақтай алмайды, сондықтан <code>name</code> мәтініне түрлендіреміз. (2) <code>combine</code> + <code>WhileSubscribed(5_000)</code> не істейді? — 3 ағынның бірі өзгерсе баланс автоматты жаңарады, 5 секунд ішінде экран бұрылса ағын үзілмейді. (3) <code>Migration(1, 2)</code> неге <code>fallbackToDestructiveMigration()</code>-нан артық? — Пайдаланушы операцияларын өшірмей жаңа <code>rates</code> кестесін қосады.</li>
+    <li><strong>Нұрасыл (Retrofit / Retry / WorkManager):</strong> (1) <code>IOException</code> мен <code>HttpException</code> айырмашылығы? — <code>IOException</code> уақытша желі ақауы (<code>retryWithBackoff</code> қайталайды), <code>HttpException</code> сервер коды 4xx/5xx (қайталанбайды). (2) <code>CancellationException</code> неге жұтылмайды? — Корутинаның құрылымдық тоқтауын бұзбау үшін <code>throw e</code> жасаймыз. (3) <code>ExistingPeriodicWorkPolicy.KEEP</code> не береді? — Қолданба қайта ашылғанда мерзімді <code>RatesSyncWorker</code> дубликатталмайды.</li>
+    <li><strong>Нұрдаулет (Analytics / LeakCanary / R8):</strong> (1) <code>groupingBy { ... }.fold(0.0)</code> неге <code>groupBy</code>-дан тиімді? — Аралық <code>List</code> құрмай бір өтіп соманы жинайды. (2) <code>LeakCanary</code> және <code>StrictMode</code> неге тек debug-та? — Әзірлеу кезінде жад ағуы мен Main thread бұғатталуын табады, релизде өнімділікті баяулатпау үшін өшіріледі. (3) R8 кезінде DTO мен Entity-ге <code>-keep</code> неге керек? — Gson рефлексиясы мен Room өріс аттарын жоғалтпау үшін.</li>
+  </ul>
+
+  <h2>6. ЖИ құралдарын қолдану туралы декларация (ПМУА 007-26 регламенті)</h2>
+  <div class="box">
+    <strong>Қолданылған құралдар:</strong> Google Antigravity (Gemini) және код көмекші құралдары.<br>
+    <strong>Қандай тапсырмалар үшін:</strong> 2–15 дәрістерге сай MVVM архитектурасының негізін жобалау, Room/Retrofit/WorkManager шаблон кодын жазу, JUnit тесттерінің құрылымын дайындау, қателерді тексеру және құжаттаманы рәсімдеу.<br>
+    <strong>Команданың дербес үлесі:</strong> Бақытбек (<code>Cerik222</code>) жобаны дәріс талаптарына сай құрастырып, PR-ларды тексеріп біріктірді, эмуляторда 5 экранды және R8 APK-ны сынады; Нұрасыл (<code>tiderk2-source</code>) 11 желі/қате тестін жеке PR арқылы қосты; Нұрдаулет (<code>Nurdau2499</code>) қаржылық кеңестерді, жарық/қараңғы тақырып пен <code>@Preview</code>-ларды және есеп құрылымын жеке PR-лармен қосты.
+  </div>
+</body>
+</html>
