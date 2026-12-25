@@ -1,5 +1,6 @@
 package kz.mybudget.ui.analytics
 
+import android.content.res.Configuration
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -35,6 +36,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -52,14 +54,17 @@ import kz.mybudget.data.repository.TransactionRepository
 import kz.mybudget.domain.Analytics
 import kz.mybudget.domain.AnalyticsInsight
 import kz.mybudget.domain.AnalyticsSummary
+import kz.mybudget.domain.CategoryShare
 import kz.mybudget.domain.CurrencyConverter
 import kz.mybudget.domain.Period
+import kz.mybudget.domain.model.Category
 import kz.mybudget.ui.AppViewModelProvider
 import kz.mybudget.ui.components.EmptyView
 import kz.mybudget.ui.components.LoadingView
 import kz.mybudget.ui.components.icon
 import kz.mybudget.ui.components.label
 import kz.mybudget.ui.theme.LocalMoneyColors
+import kz.mybudget.ui.theme.MyBudgetTheme
 import kz.mybudget.util.formatMoney
 import java.time.ZoneId
 import kotlin.math.roundToInt
@@ -162,17 +167,20 @@ fun AnalyticsScreen(
                     ) {
                         item(key = "summary") {
                             ElevatedCard(Modifier.fillMaxWidth()) {
-                                Row(Modifier.fillMaxWidth().padding(16.dp), horizontalArrangement = Arrangement.SpaceBetween) {
+                                Row(
+                                    modifier = Modifier.fillMaxWidth().padding(16.dp),
+                                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                                ) {
                                     Column(Modifier.weight(1f)) {
-                                        Text(stringResource(R.string.home_income), style = MaterialTheme.typography.labelMedium)
+                                        Text(stringResource(R.string.home_income), style = MaterialTheme.typography.labelMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
                                         Text(uiState.summary.income.formatMoney(uiState.mainCurrency), color = moneyColors.income, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
                                     }
                                     Column(Modifier.weight(1f)) {
-                                        Text(stringResource(R.string.home_expense), style = MaterialTheme.typography.labelMedium)
+                                        Text(stringResource(R.string.home_expense), style = MaterialTheme.typography.labelMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
                                         Text(uiState.summary.expense.formatMoney(uiState.mainCurrency), color = moneyColors.expense, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
                                     }
                                     Column(Modifier.weight(1f)) {
-                                        Text(stringResource(R.string.analytics_balance), style = MaterialTheme.typography.labelMedium)
+                                        Text(stringResource(R.string.analytics_balance), style = MaterialTheme.typography.labelMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
                                         Text(uiState.summary.balance.formatMoney(uiState.mainCurrency), fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
                                     }
                                 }
@@ -194,8 +202,19 @@ fun AnalyticsScreen(
                                         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                                             Icon(share.category.icon(), contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(20.dp))
                                             Spacer(Modifier.width(8.dp))
-                                            Text(share.category.label(), modifier = Modifier.weight(1f), fontWeight = FontWeight.Medium)
-                                            Text("${share.amount.formatMoney(uiState.mainCurrency)} (${share.percent.roundToInt()}%)", fontWeight = FontWeight.SemiBold)
+                                            Text(
+                                                text = share.category.label(),
+                                                modifier = Modifier.weight(1f),
+                                                fontWeight = FontWeight.Medium,
+                                                maxLines = 1,
+                                                overflow = TextOverflow.Ellipsis
+                                            )
+                                            Spacer(Modifier.width(8.dp))
+                                            Text(
+                                                text = "${share.amount.formatMoney(uiState.mainCurrency)} (${share.percent.roundToInt()}%)",
+                                                fontWeight = FontWeight.SemiBold,
+                                                maxLines = 1
+                                            )
                                         }
                                         Spacer(Modifier.height(8.dp))
                                         LinearProgressIndicator(
@@ -276,5 +295,49 @@ private fun AnalyticsInsightCard(insight: AnalyticsInsight) {
                 color = MaterialTheme.colorScheme.onSecondaryContainer
             )
         }
+    }
+}
+
+/** 11-дәріс: жарық, қараңғы және кішкентай экран (320dp) @Preview тексеруі. */
+@Preview(name = "Analytics Light", showBackground = true)
+@Preview(name = "Analytics Dark", showBackground = true, uiMode = Configuration.UI_MODE_NIGHT_YES)
+@Preview(name = "Analytics Small 320dp", showBackground = true, widthDp = 320)
+@Composable
+private fun AnalyticsScreenSuccessPreview() {
+    val summary = AnalyticsSummary(
+        income = 250000.0,
+        expense = 90000.0,
+        balance = 160000.0,
+        categories = listOf(
+            CategoryShare(Category.FOOD, 50000.0, 55.6f),
+            CategoryShare(Category.ENTERTAINMENT, 25000.0, 27.8f),
+            CategoryShare(Category.OTHER_EXPENSE, 15000.0, 16.6f)
+        ),
+        skippedCount = 0,
+        insights = listOf(
+            AnalyticsInsight.TopExpenseCategory(Category.FOOD, 56),
+            AnalyticsInsight.SavingsRate(64)
+        )
+    )
+    MyBudgetTheme {
+        AnalyticsScreen(
+            uiState = AnalyticsUiState.Success(
+                period = Period.THIS_MONTH,
+                mainCurrency = "KZT",
+                summary = summary
+            ),
+            onPeriodSelect = {}
+        )
+    }
+}
+
+@Preview(name = "Analytics Empty Dark", showBackground = true, uiMode = Configuration.UI_MODE_NIGHT_YES)
+@Composable
+private fun AnalyticsScreenEmptyPreview() {
+    MyBudgetTheme {
+        AnalyticsScreen(
+            uiState = AnalyticsUiState.Empty(Period.THIS_MONTH),
+            onPeriodSelect = {}
+        )
     }
 }
