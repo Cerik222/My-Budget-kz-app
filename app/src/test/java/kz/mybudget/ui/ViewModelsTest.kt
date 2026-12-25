@@ -1,0 +1,143 @@
+package kz.mybudget.ui
+
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.test.UnconfinedTestDispatcher
+import kotlinx.coroutines.test.advanceTimeBy
+import kotlinx.coroutines.test.runTest
+import kz.mybudget.MainDispatcherRule
+import kz.mybudget.data.repository.RatesRepository
+import kz.mybudget.data.repository.SettingsRepository
+import kz.mybudget.data.repository.TransactionRepository
+import kz.mybudget.domain.Period
+import kz.mybudget.domain.model.AppError
+import kz.mybudget.domain.model.Category
+import kz.mybudget.domain.model.CurrencyRate
+import kz.mybudget.domain.model.RefreshResult
+import kz.mybudget.domain.model.Transaction
+import kz.mybudget.domain.model.TransactionType
+import kz.mybudget.ui.add.AddTransactionViewModel
+import kz.mybudget.ui.add.AmountError
+import kz.mybudget.ui.analytics.AnalyticsUiState
+import kz.mybudget.ui.analytics.AnalyticsViewModel
+import kz.mybudget.ui.home.HomeUiState
+import kz.mybudget.ui.home.HomeViewModel
+import kz.mybudget.ui.rates.RatesUiState
+import kz.mybudget.ui.rates.RatesViewModel
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
+import org.junit.Rule
+import org.junit.Test
+import java.time.LocalDate
+import java.time.ZoneOffset
+
+/** 15-дәріс: барлық ViewModel-ді Fake репозиторийлермен және runTest арқылы тексеру. */
+@OptIn(ExperimentalCoroutinesApi::class)
+class ViewModelsTest {
+
+    @get:Rule
+    val dispatcherRule = MainDispatcherRule()
+
+    @Test
+    fun homeViewModel_computesBalanceAndSupportsUndoDelete() = runTest {
+        val tx = Transaction(1, 100.0, "USD", TransactionType.INCOME, Category.SALARY, dateMillis = 100L)
+        val txRepo = FakeTxRepo(listOf(tx))
+        val vm = HomeViewModel(txRepo, FakeRatesRepo(), FakeSettingsRepo("KZT"))
+        val job = backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { vm.uiState.collect {} }
+
+        val state = vm.uiState.value as HomeUiState.Success
+        assertEquals(50000.0, state.balance, 0.001)
+
+        vm.deleteTransaction(tx)
+        assertTrue((vm.uiState.value as HomeUiState.Success).items.isEmpty())
+
+        vm.restoreTransaction(tx)
+        assertEquals(1, (vm.uiState.value as HomeUiState.Success).items.size)
+        job.cancel()
+    }
+
+    @Test
+    fun addTransactionViewModel_validatesAndSaves() = runTest {
+        val txRepo = FakeTxRepo()
+        val vm = AddTransactionViewModel(txRepo, FakeSettingsRepo("KZT"), nowProvider = { 500L })
+
+        vm.save()
+        assertEquals(AmountError.EMPTY, vm.uiState.value.amountError)
+
+        vm.onAmountChange("0")
+        vm.save()
+        assertEquals(AmountError.NOT_POSITIVE, vm.uiState.value.amountError)
+
+        vm.onAmountChange("2 500,50")
+        vm.save()
+        assertEquals(1, txRepo.items.value.size)
+        assertEquals(2500.5, txRepo.items.value.first().amount, 0.001)
+    }
+
+    @Test
+    fun analyticsViewModel_switchesPeriod() = runTest {
+        val zone = ZoneOffset.UTC
+        val dec = LocalDate.of(2026, 12, 25).atStartOfDay(zone).toInstant().toEpochMilli()
+        val nov = LocalDate.of(2026, 11, 10).atStartOfDay(zone).toInstant().toEpochMilli()
+        val txRepo = FakeTxRepo(
+            listOf(Transaction(1, 10000.0, "KZT", TransactionType.EXPENSE, Category.FOOD, dateMillis = nov))
+        )
+        val vm = AnalyticsViewModel(txRepo, FakeRatesRepo(), FakeSettingsRepo("KZT"), { dec }, zone)
+        val job = backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { vm.uiState.collect {} }
+
+        assertTrue(vm.uiState.value is AnalyticsUiState.Empty)
+        vm.setPeriod(Period.ALL_TIME)
+        assertTrue(vm.uiState.value is AnalyticsUiState.Success)
+        job.cancel()
+    }
+
+    @Test
+    fun ratesViewModel_filtersWithDebounceAndHandlesOfflineError() = runTest {
+        val ratesRepo = FakeRatesRepo(refreshResult = RefreshResult.Failure(AppError.NO_INTERNET))
+        val vm = RatesViewModel(ratesRepo, nowProvider = { 10_000L })
+        val job = backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { vm.uiState.collect {} }
+
+        vm.onQueryChange("KZT")
+        advanceTimeBy(400)
+        val state = vm.uiState.value as RatesUiState.Success
+        assertEquals(1, state.items.size)
+        assertEquals("KZT", state.items.first().code)
+        job.cancel()
+    }
+}
+
+private class FakeTxRepo(initial: List<Transaction> = emptyList()) : TransactionRepository {
+    val items = MutableStateFlow(initial)
+    private var nextId = (initial.maxOfOrNull { it.id } ?: 0L) + 1L
+    override fun observeTransactions(): Flow<List<Transaction>> = items.asStateFlow()
+    override suspend fun add(transaction: Transaction) {
+        val id = if (transaction.id == 0L) nextId++ else transaction.id
+        items.update { old -> old.filterNot { it.id == id } + transaction.copy(id = id) }
+    }
+    override suspend fun delete(id: Long) {
+        items.update { old -> old.filterNot { it.id == id } }
+    }
+}
+
+private class FakeRatesRepo(
+    private val refreshResult: RefreshResult = RefreshResult.Success(2)
+) : RatesRepository {
+    private val flow = MutableStateFlow(
+        listOf(CurrencyRate("USD", 1.0, 5000L), CurrencyRate("KZT", 500.0, 5000L))
+    )
+    override fun observeRates(): Flow<List<CurrencyRate>> = flow.asStateFlow()
+    override suspend fun refresh(): RefreshResult = refreshResult
+}
+
+private class FakeSettingsRepo(currency: String) : SettingsRepository {
+    private val _main = MutableStateFlow(currency)
+    override val mainCurrency = _main.asStateFlow()
+    override fun setMainCurrency(code: String) { _main.value = code }
+    private val _name = MutableStateFlow("")
+    override val userName = _name.asStateFlow()
+    override fun setUserName(name: String) { _name.value = name }
+}

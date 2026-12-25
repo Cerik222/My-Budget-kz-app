@@ -1,0 +1,82 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">My Budget kz</string>
+
+    <!-- Навигация -->
+    <string name="nav_home">Басты</string>
+    <string name="nav_analytics">Аналитика</string>
+    <string name="nav_rates">Бағам</string>
+    <string name="nav_profile">Профиль</string>
+    <string name="back">Артқа</string>
+    <string name="state_loading">Жүктелуде…</string>
+    <string name="state_retry">Қайталау</string>
+
+    <!-- Басты экран және операция қосу -->
+    <string name="home_balance_label">Жалпы баланс</string>
+    <string name="home_income">Кіріс</string>
+    <string name="home_expense">Шығыс</string>
+    <string name="home_operations">Операциялар</string>
+    <string name="home_empty_title">Операциялар әлі жоқ</string>
+    <string name="home_empty_text">Алғашқы кіріс не шығысты қосу үшін «+» батырмасын басыңыз</string>
+    <string name="home_skipped_warning">Бағамы жоқ %1$d операция балансқа кірмеді</string>
+    <string name="home_deleted">Операция өшірілді</string>
+    <string name="home_undo">Қайтару</string>
+    <string name="home_delete_desc">Операцияны өшіру</string>
+    <string name="add_transaction">Операция қосу</string>
+    <string name="add_amount_label">Сома</string>
+    <string name="add_amount_hint">Мысалы: 15000</string>
+    <string name="add_amount_err_empty">Соманы енгізіңіз</string>
+    <string name="add_amount_err_positive">Сома 0-ден үлкен болуы керек</string>
+    <string name="add_currency">Валюта</string>
+    <string name="add_category">Санат</string>
+    <string name="add_note">Ескертпе (міндетті емес)</string>
+    <string name="add_save">Сақтау</string>
+
+    <!-- Санаттар -->
+    <string name="cat_food">Тамақ</string>
+    <string name="cat_transport">Көлік</string>
+    <string name="cat_housing">Тұрғын үй</string>
+    <string name="cat_health">Денсаулық</string>
+    <string name="cat_education">Оқу</string>
+    <string name="cat_entertainment">Ойын-сауық</string>
+    <string name="cat_shopping">Сатып алу</string>
+    <string name="cat_other_expense">Басқа шығыс</string>
+    <string name="cat_salary">Жалақы</string>
+    <string name="cat_scholarship">Шәкіртақы</string>
+    <string name="cat_gift">Сыйлық</string>
+    <string name="cat_other_income">Басқа кіріс</string>
+
+    <!-- Қателер (AppError) -->
+    <string name="err_no_internet">Интернет жоқ. Сақталған деректер көрсетілуде.</string>
+    <string name="err_timeout">Сервер жауап беру уақыты бітті.</string>
+    <string name="err_server">Сервер қатесі орын алды.</string>
+    <string name="err_empty">Серверден бос жауап келді.</string>
+    <string name="err_unknown">Белгісіз қате.</string>
+
+    <!-- Аналитика -->
+    <string name="analytics_month">Осы ай</string>
+    <string name="analytics_all">Барлық уақыт</string>
+    <string name="analytics_balance">Қалдық</string>
+    <string name="analytics_by_category">Санат бойынша шығыстар</string>
+    <string name="analytics_no_expenses">Таңдалған кезеңде шығыс жоқ</string>
+    <string name="analytics_empty_title">Аналитика үшін дерек жоқ</string>
+    <string name="analytics_empty_text">Басты беттен операция қосыңыз</string>
+
+    <!-- Валюта бағамы және профиль -->
+    <string name="rates_title">Валюта бағамы</string>
+    <string name="rates_refresh">Жаңарту</string>
+    <string name="rates_search">Валюта іздеу (KZT, EUR…)</string>
+    <string name="rates_stale">Бағам 24 сағаттан артық ескірді</string>
+    <string name="rates_empty_title">Бағамдар әлі жүктелмеген</string>
+    <string name="rates_empty_text">«Жаңарту» батырмасын басыңыз</string>
+    <string name="rates_converter_title">Валюта конвертері</string>
+    <string name="rates_from">Қайдан</string>
+    <string name="rates_to">Қайда</string>
+    <string name="rates_result">Нәтиже: %1$s</string>
+    <string name="rates_updated">Жаңартылды: %1$s</string>
+    <string name="profile_title">Профиль және баптаулар</string>
+    <string name="profile_name">Пайдаланушы аты</string>
+    <string name="profile_main_currency">Негізгі валюта</string>
+    <string name="profile_saved">Сақталды</string>
+    <string name="profile_offline_note">Барлық операция мен бағам Room дерекқорында сақталады (Offline-first).</string>
+</resources>
