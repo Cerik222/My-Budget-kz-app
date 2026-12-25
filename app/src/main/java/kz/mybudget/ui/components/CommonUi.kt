@@ -1,5 +1,6 @@
 package kz.mybudget.ui.components
 
+import android.content.res.Configuration
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
@@ -32,6 +33,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.MenuAnchorType
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -191,8 +193,36 @@ fun AppError.message(): String = stringResource(
     }
 )
 
-@Preview(showBackground = true)
+@Preview(name = "Loading Light", showBackground = true)
+@Preview(name = "Loading Dark", showBackground = true, uiMode = Configuration.UI_MODE_NIGHT_YES)
+@Composable
+private fun LoadingViewPreview() {
+    MyBudgetTheme {
+        Surface { LoadingView() }
+    }
+}
+
+@Preview(name = "Error Light", showBackground = true)
+@Preview(name = "Error Dark", showBackground = true, uiMode = Configuration.UI_MODE_NIGHT_YES)
+@Preview(name = "Error Small", showBackground = true, widthDp = 320)
 @Composable
 private fun ErrorViewPreview() {
-    MyBudgetTheme { ErrorView(message = "Интернет жоқ", onRetry = {}) }
+    MyBudgetTheme {
+        Surface { ErrorView(message = "Интернет жоқ. Сақталған деректер көрсетілуде.", onRetry = {}) }
+    }
+}
+
+@Preview(name = "Empty Light", showBackground = true)
+@Preview(name = "Empty Dark", showBackground = true, uiMode = Configuration.UI_MODE_NIGHT_YES)
+@Preview(name = "Empty Small", showBackground = true, widthDp = 320)
+@Composable
+private fun EmptyViewPreview() {
+    MyBudgetTheme {
+        Surface {
+            EmptyView(
+                title = "Аналитика үшін дерек жоқ",
+                text = "Басты беттен операция қосыңыз"
+            )
+        }
+    }
 }

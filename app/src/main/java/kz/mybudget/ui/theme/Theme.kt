@@ -1,14 +1,27 @@
 package kz.mybudget.ui.theme
 
+import android.content.res.Configuration
 import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.Card
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.staticCompositionLocalOf
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.dp
 
 val Teal700 = Color(0xFF0F7B6C)
 val Teal200 = Color(0xFF7FD6C6)
@@ -27,8 +40,13 @@ private val LightColors = lightColorScheme(
     primaryContainer = TealContainer,
     onPrimaryContainer = Color(0xFF00201C),
     secondary = Amber600,
+    secondaryContainer = Color(0xFFFFEBC2),
+    onSecondaryContainer = Color(0xFF2B1B00),
     background = Color(0xFFF7F9F8),
-    surface = Color(0xFFF7F9F8)
+    surface = Color(0xFFF7F9F8),
+    surfaceVariant = Color(0xFFE3EBE8),
+    onSurface = Color(0xFF171D1B),
+    onSurfaceVariant = Color(0xFF434E4B)
 )
 
 private val DarkColors = darkColorScheme(
@@ -37,8 +55,13 @@ private val DarkColors = darkColorScheme(
     primaryContainer = TealContainerDark,
     onPrimaryContainer = TealContainer,
     secondary = Color(0xFFF5C26B),
+    secondaryContainer = Color(0xFF423110),
+    onSecondaryContainer = Color(0xFFFFEBC2),
     background = Color(0xFF101413),
-    surface = Color(0xFF101413)
+    surface = Color(0xFF101413),
+    surfaceVariant = Color(0xFF222B28),
+    onSurface = Color(0xFFE2EAE7),
+    onSurfaceVariant = Color(0xFFB5C4BF)
 )
 
 @Immutable
@@ -59,5 +82,33 @@ fun MyBudgetTheme(
             colorScheme = if (darkTheme) DarkColors else LightColors,
             content = content
         )
+    }
+}
+
+/** 11-дәріс: жарық және қараңғы тақырыпты тексеруге арналған @Preview. */
+@Preview(name = "Theme Light", showBackground = true)
+@Preview(name = "Theme Dark", showBackground = true, uiMode = Configuration.UI_MODE_NIGHT_YES)
+@Composable
+private fun MyBudgetThemePreview() {
+    MyBudgetTheme {
+        val money = LocalMoneyColors.current
+        Surface {
+            Card(modifier = Modifier.fillMaxWidth().padding(16.dp)) {
+                Column(
+                    modifier = Modifier.padding(16.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    Text(
+                        text = "My Budget kz",
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.Bold
+                    )
+                    Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+                        Text(text = "+250 000 ₸", color = money.income, fontWeight = FontWeight.SemiBold)
+                        Text(text = "-90 000 ₸", color = money.expense, fontWeight = FontWeight.SemiBold)
+                    }
+                }
+            }
+        }
     }
 }
