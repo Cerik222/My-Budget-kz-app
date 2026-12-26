@@ -22,10 +22,12 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.navigation.NavDestination.Companion.hierarchy
 import androidx.navigation.NavGraph.Companion.findStartDestination
+import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
+import androidx.navigation.navArgument
 import kz.mybudget.R
 import kz.mybudget.ui.add.AddTransactionRoute
 import kz.mybudget.ui.analytics.AnalyticsRoute
@@ -38,7 +40,9 @@ sealed class Screen(val route: String) {
     data object Analytics : Screen("analytics")
     data object Rates : Screen("rates")
     data object Profile : Screen("profile")
-    data object AddTransaction : Screen("add")
+    data object AddTransaction : Screen("add?id={id}") {
+        fun createRoute(id: Long = 0L): String = "add?id=$id"
+    }
 }
 
 private data class Tab(val screen: Screen, @StringRes val label: Int, val icon: ImageVector)
@@ -92,13 +96,23 @@ fun MyBudgetNavHost() {
             modifier = Modifier.padding(padding).consumeWindowInsets(padding)
         ) {
             composable(Screen.Home.route) {
-                HomeRoute(onAddClick = { navController.navigate(Screen.AddTransaction.route) })
+                HomeRoute(
+                    onAddClick = { navController.navigate(Screen.AddTransaction.createRoute()) },
+                    onEditClick = { id -> navController.navigate(Screen.AddTransaction.createRoute(id)) }
+                )
             }
             composable(Screen.Analytics.route) { AnalyticsRoute() }
             composable(Screen.Rates.route) { RatesRoute() }
             composable(Screen.Profile.route) { ProfileRoute() }
-            composable(Screen.AddTransaction.route) {
-                AddTransactionRoute(onBack = { navController.popBackStack() })
+            composable(
+                route = Screen.AddTransaction.route,
+                arguments = listOf(navArgument("id") { type = NavType.LongType; defaultValue = 0L })
+            ) { entry ->
+                val txId = entry.arguments?.getLong("id") ?: 0L
+                AddTransactionRoute(
+                    onBack = { navController.popBackStack() },
+                    transactionId = txId
+                )
             }
         }
     }

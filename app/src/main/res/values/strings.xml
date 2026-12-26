@@ -23,6 +23,7 @@
     <string name="home_undo">Қайтару</string>
     <string name="home_delete_desc">Операцияны өшіру</string>
     <string name="add_transaction">Операция қосу</string>
+    <string name="edit_transaction">Операцияны өзгерту</string>
     <string name="add_amount_label">Сома</string>
     <string name="add_amount_hint">Мысалы: 15000</string>
     <string name="add_amount_err_empty">Соманы енгізіңіз</string>
@@ -31,6 +32,7 @@
     <string name="add_category">Санат</string>
     <string name="add_note">Ескертпе (міндетті емес)</string>
     <string name="add_save">Сақтау</string>
+    <string name="add_update">Жаңарту</string>
 
     <!-- Санаттар -->
     <string name="cat_food">Тамақ</string>
