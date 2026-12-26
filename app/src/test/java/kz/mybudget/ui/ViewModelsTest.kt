@@ -26,6 +26,8 @@ import kz.mybudget.ui.analytics.AnalyticsUiState
 import kz.mybudget.ui.analytics.AnalyticsViewModel
 import kz.mybudget.ui.home.HomeUiState
 import kz.mybudget.ui.home.HomeViewModel
+import kz.mybudget.ui.profile.ProfileViewModel
+import kz.mybudget.ui.rates.RatesFilter
 import kz.mybudget.ui.rates.RatesUiState
 import kz.mybudget.ui.rates.RatesViewModel
 import org.junit.Assert.assertEquals
@@ -173,6 +175,77 @@ class ViewModelsTest {
         assertEquals("KZT", state.items.first().code)
         job.cancel()
     }
+
+    @Test
+    fun ratesViewModel_switchesMainAndAllFilterAndShowsEmptySearchResult() = runTest {
+        val ratesRepo = FakeRatesRepo(
+            initialRates = listOf(
+                CurrencyRate("USD", 1.0, 5_000L),
+                CurrencyRate("KZT", 510.0, 5_000L),
+                CurrencyRate("JPY", 155.0, 5_000L)
+            )
+        )
+        val vm = RatesViewModel(ratesRepo, nowProvider = { 10_000L })
+        val job = backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { vm.uiState.collect {} }
+        advanceTimeBy(400)
+
+        // Әдепкі «Негізгі» сүзгісі тек Currencies.supported валюталарын көрсетеді
+        val mainState = vm.uiState.value as RatesUiState.Success
+        assertEquals(RatesFilter.MAIN, mainState.selectedFilter)
+        assertEquals(listOf("USD", "KZT"), mainState.items.map { it.code })
+
+        // «Барлығы» сүзгісі JPY сияқты қосымша валюталарды да көрсетеді
+        vm.onFilterChange(RatesFilter.ALL)
+        val allState = vm.uiState.value as RatesUiState.Success
+        assertEquals(3, allState.items.size)
+
+        // Іздеу нәтижесі табылмаса items бос, бірақ allRates сақталады
+        vm.onQueryChange("XYZ")
+        advanceTimeBy(400)
+        val emptySearch = vm.uiState.value as RatesUiState.Success
+        assertTrue(emptySearch.items.isEmpty())
+        assertEquals(3, emptySearch.allRates.size)
+        job.cancel()
+    }
+
+    @Test
+    fun ratesViewModel_marksRatesAsStaleAfter24Hours() = runTest {
+        val updatedAt = 1_000_000L
+        val after25Hours = updatedAt + 25L * 60 * 60 * 1000
+        val vm = RatesViewModel(
+            ratesRepository = FakeRatesRepo(initialRates = listOf(CurrencyRate("KZT", 510.0, updatedAt))),
+            nowProvider = { after25Hours }
+        )
+        val job = backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { vm.uiState.collect {} }
+        advanceTimeBy(400)
+
+        val state = vm.uiState.value as RatesUiState.Success
+        assertTrue(state.isStale)
+        job.cancel()
+    }
+
+    @Test
+    fun profileViewModel_emitsSavedEventOnNameAndCurrencyChange() = runTest {
+        val settingsRepo = FakeSettingsRepo("KZT")
+        val vm = ProfileViewModel(settingsRepo)
+        var savedCount = 0
+        val job = backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) {
+            vm.savedEvents.collect { savedCount++ }
+        }
+
+        vm.onNameChange("  Нұрасыл  ")
+        assertEquals("Нұрасыл", vm.userName.value)
+        assertEquals(1, savedCount)
+
+        vm.onCurrencyChange("USD")
+        assertEquals("USD", vm.mainCurrency.value)
+        assertEquals(2, savedCount)
+
+        // Бұрынғы валютаны қайта таңдаса артық Snackbar шықпайды
+        vm.onCurrencyChange("USD")
+        assertEquals(2, savedCount)
+        job.cancel()
+    }
 }
 
 private class FakeTxRepo(initial: List<Transaction> = emptyList()) : TransactionRepository {
@@ -190,11 +263,13 @@ private class FakeTxRepo(initial: List<Transaction> = emptyList()) : Transaction
 }
 
 private class FakeRatesRepo(
-    private val refreshResult: RefreshResult = RefreshResult.Success(2)
-) : RatesRepository {
-    private val flow = MutableStateFlow(
-        listOf(CurrencyRate("USD", 1.0, 5000L), CurrencyRate("KZT", 500.0, 5000L))
+    private val refreshResult: RefreshResult = RefreshResult.Success(2),
+    initialRates: List<CurrencyRate> = listOf(
+        CurrencyRate("USD", 1.0, 5000L),
+        CurrencyRate("KZT", 500.0, 5000L)
     )
+) : RatesRepository {
+    private val flow = MutableStateFlow(initialRates)
     override fun observeRates(): Flow<List<CurrencyRate>> = flow.asStateFlow()
     override suspend fun refresh(): RefreshResult = refreshResult
 }
