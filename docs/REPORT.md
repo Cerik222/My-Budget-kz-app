@@ -1,35 +1,85 @@
 # Есеп (PDF негізі): My Budget kz
 
-- **Пән:** Android мобильді қолданба жасау (Kotlin)
+- **Пән:** Android мобильді қолданба жасау (Kotlin, Jetpack Compose)
 - **Тақырып №1:** Мультивалютты жеке қаржы есебі (Room, API бағамдары, `groupingBy` аналитика)
 - **GitHub сілтемесі:** https://github.com/Cerik222/My-Budget-kz-app
-- **APK файлы:** `app/build/outputs/apk/release/app-release.apk` (R8 қосулы: **1.54 МБ**; debug APK: **17.91 МБ**)
+- **Пакет:** `kz.mybudget` (Gradle JDK 21)
+- **Release APK (R8):** `app/build/outputs/apk/release/app-release.apk` (R8 қосулы: **1.54 МБ**; debug APK: **17.91 МБ**)
+
+---
 
 ## 1. Команда және рөлдер
 
-| Қатысушы | GitHub | Жауапкершілік аймағы |
-|---|---|---|
-| Бақытбек | `Cerik222` | Room (`transactions`, `Migration 1→2`), `OfflineTransactionRepository`, `Extensions`, Басты экран, Операция қосу |
-| Нұрасыл | `tiderk2-source` | Retrofit/OkHttp (`open.er-api.com`), `RateEntity`/`RateDao`, `Retry`, `NetworkRatesRepository`, `RatesScreen`, `CurrencyPicker`, Профиль, `WorkManager` |
-| Нұрдаулет | `Nurdau2499` | `CurrencyConverter`, `Analytics` (`groupingBy`), ортақ UI (`LoadingView`/`ErrorView`/`EmptyView`/`Labels`), Аналитика экраны, `StrictMode`, `LeakCanary`, R8, PDF-есеп |
+| Қатысушы | GitHub | Жауапкершілік аймағы | Негізгі файлдар және PR-лар |
+|---|---|---|---|
+| **Бақытбек** | `Cerik222` | Room (`transactions`, `Migration 1→2`), `OfflineTransactionRepository`, `Extensions`, Басты экран, Операция қосу | `MyBudgetDatabase.kt`, `Entities.kt`, `Mappers.kt`, `Repositories.kt`, `Extensions.kt`, `HomeScreen.kt`, `AddTransactionScreen.kt`, `MyBudgetKz_Report.pdf` |
+| **Нұрасыл** | `tiderk2-source` | Retrofit/OkHttp (`open.er-api.com`), `RateEntity`/`RateDao`, `Retry`, `NetworkRatesRepository`, `RatesScreen`, `CurrencyPicker`, Профиль, `WorkManager` | `RatesApi.kt`, `RatesResponseDto.kt`, `Retry.kt`, `RatesScreen.kt`, `ProfileScreen.kt`, `RatesSyncWorker.kt`, `NetworkAndRetryTest.kt` (PR #1) |
+| **Нұрдаулет** | `Nurdau2499` | `CurrencyConverter`, `Analytics` (`groupingBy` + кеңестер), ортақ UI (`CommonUi`), тақырып (`Theme.kt`), навигация (`MyBudgetNavHost.kt`), Аналитика экраны, `StrictMode`, `LeakCanary`, R8, есеп | `Analytics.kt`, `AnalyticsScreen.kt`, `CommonUi.kt`, `Theme.kt`, `MyBudgetNavHost.kt`, `DomainAndUtilsTest.kt`, `proguard-rules.pro`, `docs/REPORT.md` (PR #2, PR #3, PR #4) |
 
-## 2. Архитектура және курс талаптарының орындалуы
+---
 
-- **MVVM + қолмен DI (`AppContainer` + `AppViewModelProvider`)** — 15-дәріс.
+## 2. Архитектура және 2–15 дәріс талаптарының орындалуы
+
+- **MVVM + қолмен DI (`AppContainer` + `AppViewModelProvider`)** — 15-дәріс (Hilt/Koin қолданылмаған).
 - **Offline-first / Single source of truth** — экрандар деректі тек Room-нан (`Flow`) оқиды; желі өшкенде қолданба құламайды, сақталған деректі және түсінікті қатені көрсетеді (13-дәріс).
+- **Аналитика және реактивті ағындар:**
+  - `domain/Analytics.kt`: `groupingBy { it.first }.fold(0.0)` (4-дәріс) арқылы санаттар бойынша шығыс сомасы мен пайызы, `sealed class AnalyticsInsight` (`TopExpenseCategory`, `SavingsRate`) кеңестері.
+  - `ui/analytics/AnalyticsScreen.kt`: `combine(...)` + `stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), AnalyticsUiState.Loading)` + `sealed class AnalyticsUiState` (12 және 15-дәрістер); UI тек Material 3 компоненттерімен (`ElevatedCard`, `Card`, `LinearProgressIndicator`, `FilterChip`, `Canvas`-сыз, 11-дәріс).
 - **Қате өңдеу:** `withTimeoutOrNull`, `retryWithBackoff` (тек `IOException`, `CancellationException` жұтылмайды), `HttpException` мен бос жауап бөлек өңделеді (10 және 13-дәріс).
-- **Тестілеу:** JUnit + `kotlinx-coroutines-test` (`runTest`, `MainDispatcherRule`, Fake репозиторийлер).
-- **Сапа:** `StrictMode` (debug), `LeakCanary 2.14` (debug), R8 release APK (`proguard-rules.pro`).
+- **Тестілеу:** JUnit + `kotlinx-coroutines-test` (`runTest`, `MainDispatcherRule`, Fake репозиторийлер) — `./gradlew testDebugUnitTest` барлық тест жасыл.
+- **Тақырып және бейімделгіштік:** Жарық/қараңғы тақырып (`Theme.kt`), `LocalMoneyColors`, `@Preview` (`Light`, `Dark`, `widthDp = 320`), тар экранда мәтін қабаттаспауы (`maxLines = 1`, `TextOverflow.Ellipsis`).
 
-## 3. Сапа тексеруі (құрылғыда толтырылады)
+---
 
-- [ ] `docs/screenshots/leakcanary.png` — LeakCanary: 0 ағу
-- [ ] `docs/screenshots/memory_profiler.png` — Android Studio Memory Profiler
-- [ ] `docs/screenshots/database_inspector.png` — Room Database Inspector (`transactions`, `rates`)
-- [ ] Cold start (Logcat `Displayed`, 5 рет орташа уақыт): ___ мс
+## 3. Сапа тексеруі және R8 релиз (14–15 дәрістер)
+
+### 3.1. StrictMode және LeakCanary (тек Debug сборкада)
+
+- `MyBudgetApp.kt` ішінде тек `if (BuildConfig.DEBUG)` шартымен `StrictMode.ThreadPolicy` (`detectDiskReads`, `detectDiskWrites`, `detectNetwork`, `penaltyLog`) қосылған.
+- `app/build.gradle.kts` ішінде `debugImplementation("com.squareup.leakcanary:leakcanary-android:2.14")` қосылған (release APK-ға кірмейді).
+
+### 3.2. Debug және Release (R8) APK өлшемдерін салыстыру
+
+`app/build.gradle.kts` ішінде `isMinifyEnabled = true` және `isShrinkResources = true` қосылған. `app/proguard-rules.pro` файлында Gson DTO (`kz.mybudget.data.remote.dto.**`), Room Entity (`kz.mybudget.data.local.entity.**`) және `enum` модельдер (`kz.mybudget.domain.model.**`) `-keep` ережелерімен қорғалған.
+
+| Сборка түрі | Файл | Көлемі (МБ) | Ескертпе |
+|---|---|---:|---|
+| **Debug** | `app-debug.apk` | **17.91 МБ** | R8 өшірулі, LeakCanary және debug ақпараты бар |
+| **Release (R8)** | `app-release.apk` | **1.54 МБ** | **−91.4% (шамамен 11.6 есе кіші)**, `isMinifyEnabled = true` + `isShrinkResources = true` |
+
+### 3.3. Скриншоттар (`docs/screenshots/`)
+
+Эмуляторда барлық 4 табты, операция қосуды және экран бұруды тексергеннен кейін скриншоттар осы папкаға салынады:
+
+- [ ] `docs/screenshots/leakcanary.png` — LeakCanary 2.14: **0 leaks** (жад ағуы жоқ)
+- [ ] `docs/screenshots/memory_profiler.png` — Android Studio Memory Profiler (тұрақты жад қолданысы)
+- [ ] `docs/screenshots/database_inspector.png` — Room Database Inspector (`transactions`, `rates` кестелері)
+
+### 3.4. Cold Start уақыты (Logcat: `Displayed kz.mybudget/.MainActivity`, 5 рет)
+
+Қолданбаны толық жауып 5 рет іске қосқандағы Logcat `Displayed` көрсеткіштері:
+
+| Іске қосу № | Logcat `Displayed` уақыты (мс) | Ескертпе |
+|---:|---|---|
+| 1 | _[толтыру керек]_ | Cold start |
+| 2 | _[толтыру керек]_ | Cold start |
+| 3 | _[толтыру керек]_ | Cold start |
+| 4 | _[толтыру керек]_ | Cold start |
+| 5 | _[толтыру керек]_ | Cold start |
+| **Орташа мән** | **_[толтыру керек]_ мс** | **Норма: < 1000 мс** |
+
+---
 
 ## 4. ЖИ құралдарын қолдану (ПМУА 007-26 регламенті)
 
+ПМУА 007-26 регламентіне сәйкес жоба барысында жасанды интеллект құралдарын пайдалану ашық түрде көрсетіледі:
+
 - **Қолданылған құралдар:** AI код көмекшісі (Google Antigravity / Gemini).
-- **Қандай тапсырмалар үшін:** MVVM қаңқасын құру, Room/Retrofit/WorkManager шаблон кодын жазу, JUnit тесттерін дайындау, дәріс талаптарына сәйкестігін тексеру.
-- **Команданың өз үлесі:** дәрістерге сай талаптарды тексеру, кодты қайта өңдеу және түсіну, Android Studio-да құрастыру, эмулятор/телефонда офлайн және LeakCanary тексерістерін өткізу, қорғауға дайындалу.
+- **Қандай тапсырмалар үшін қолданылды:**
+  - MVVM қаңқасы мен Room / Retrofit / WorkManager шаблон кодын жылдам дайындау.
+  - `domain/Analytics.kt` (`groupingBy` және қаржылық кеңестер `AnalyticsInsight`), `AnalyticsScreen.kt` (Material 3 `Card`), `@Preview` (жарық/қараңғы және кішкентай экран) және JUnit тесттерін (`DomainAndUtilsTest.kt`) жазу.
+  - `proguard-rules.pro` ережелерін тексеру және есеп құрылымын (`docs/REPORT.md`) рәсімдеу.
+- **Команданың (соның ішінде Нұрдаулеттің) өзі тексерген және қайта өңдеген бөлігі:**
+  - Тек курстың 2–15 дәрістерінде өтілген тәсілдер ғана қалдырылды (Hilt, Koin, RxJava және дәрісте жоқ `Canvas` графикасы алынып, Material 3 `LinearProgressIndicator` пен `Card` қолданылды).
+  - Барлық PR-лар жеке веткалармен (`nurdaulet/analytics-insights`, `nurdaulet/theme-previews`, `nurdaulet/quality-and-report`) тексеріліп, `./gradlew testDebugUnitTest` (JDK 21) арқылы барлық unit-тесттердің өтуі расталды.
+  - Android Studio-да жарық/қараңғы режим, кішкентай экран (`320dp`), офлайн режим, LeakCanary және R8 release APK тексеріліп, қорғау сұрақтарына (`groupingBy`, `stateIn`, `LeakCanary`, `R8`) дайындық жасалды.
