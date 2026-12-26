@@ -64,6 +64,8 @@ import kz.mybudget.util.toAmountOrNull
 enum class AmountError { EMPTY, NOT_POSITIVE }
 
 data class AddTransactionUiState(
+    val editingId: Long = 0L,
+    val originalDateMillis: Long? = null,
     val type: TransactionType = TransactionType.EXPENSE,
     val amountInput: String = "",
     val currency: String = Currencies.DEFAULT,
@@ -71,7 +73,9 @@ data class AddTransactionUiState(
     val note: String = "",
     val amountError: AmountError? = null,
     val isSaving: Boolean = false
-)
+) {
+    val isEditing: Boolean get() = editingId != 0L
+}
 
 sealed interface AddTransactionEvent {
     data object Saved : AddTransactionEvent
@@ -93,6 +97,34 @@ class AddTransactionViewModel(
 
     private val _events = MutableSharedFlow<AddTransactionEvent>(extraBufferCapacity = 1)
     val events: SharedFlow<AddTransactionEvent> = _events.asSharedFlow()
+
+    private var loadedId: Long? = null
+
+    /** Бар операцияны өңдеу үшін дерекқордан жүктеу (13-дәріс). */
+    fun loadForEdit(id: Long) {
+        if (id <= 0L || loadedId == id) return
+        loadedId = id
+        viewModelScope.launch {
+            val existing = transactionRepository.getById(id) ?: return@launch
+            val formattedAmount = if (existing.amount == existing.amount.toLong().toDouble()) {
+                existing.amount.toLong().toString()
+            } else {
+                existing.amount.toString()
+            }
+            _uiState.update {
+                it.copy(
+                    editingId = existing.id,
+                    originalDateMillis = existing.dateMillis,
+                    type = existing.type,
+                    amountInput = formattedAmount,
+                    currency = existing.currency,
+                    category = existing.category,
+                    note = existing.note,
+                    amountError = null
+                )
+            }
+        }
+    }
 
     fun onTypeChange(type: TransactionType) {
         _uiState.update { state ->
@@ -128,12 +160,13 @@ class AddTransactionViewModel(
             try {
                 transactionRepository.add(
                     Transaction(
+                        id = state.editingId,
                         amount = amount,
                         currency = state.currency,
                         type = state.type,
                         category = state.category,
                         note = state.note.cleanNote(),
-                        dateMillis = nowProvider()
+                        dateMillis = state.originalDateMillis ?: nowProvider()
                     )
                 )
                 _events.emit(AddTransactionEvent.Saved)
@@ -147,9 +180,13 @@ class AddTransactionViewModel(
 @Composable
 fun AddTransactionRoute(
     onBack: () -> Unit,
+    transactionId: Long = 0L,
     viewModel: AddTransactionViewModel = viewModel(factory = AppViewModelProvider.Factory)
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+    LaunchedEffect(transactionId) {
+        if (transactionId > 0L) viewModel.loadForEdit(transactionId)
+    }
     LaunchedEffect(viewModel) {
         viewModel.events.collect { if (it is AddTransactionEvent.Saved) onBack() }
     }
@@ -180,7 +217,13 @@ fun AddTransactionScreen(
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text(stringResource(R.string.add_transaction)) },
+                title = {
+                    Text(
+                        stringResource(
+                            if (uiState.isEditing) R.string.edit_transaction else R.string.add_transaction
+                        )
+                    )
+                },
                 navigationIcon = {
                     IconButton(onClick = onBack) {
                         Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.back))
@@ -261,7 +304,7 @@ fun AddTransactionScreen(
                 enabled = !uiState.isSaving,
                 modifier = Modifier.fillMaxWidth().height(50.dp)
             ) {
-                Text(stringResource(R.string.add_save))
+                Text(stringResource(if (uiState.isEditing) R.string.add_update else R.string.add_save))
             }
         }
     }

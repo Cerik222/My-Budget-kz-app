@@ -27,6 +27,7 @@ import java.net.SocketTimeoutException
 /** 15-дәріс: репозиторий интерфейстері (ViewModel нақты Room/Retrofit-ке тәуелді емес). */
 interface TransactionRepository {
     fun observeTransactions(): Flow<List<Transaction>>
+    suspend fun getById(id: Long): Transaction?
     suspend fun add(transaction: Transaction)
     suspend fun delete(id: Long)
 }
@@ -49,6 +50,8 @@ class OfflineTransactionRepository(
 ) : TransactionRepository {
     override fun observeTransactions(): Flow<List<Transaction>> =
         dao.observeAll().map { list -> list.map { it.toDomain() } }
+
+    override suspend fun getById(id: Long): Transaction? = dao.getById(id)?.toDomain()
 
     override suspend fun add(transaction: Transaction) = dao.insert(transaction.toEntity())
 

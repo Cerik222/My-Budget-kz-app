@@ -79,6 +79,71 @@ class ViewModelsTest {
     }
 
     @Test
+    fun addTransactionViewModel_rejectsNegativeAndTextAndSwitchesCategory() = runTest {
+        val txRepo = FakeTxRepo()
+        val vm = AddTransactionViewModel(txRepo, FakeSettingsRepo("KZT"), nowProvider = { 500L })
+
+        vm.onAmountChange("-1500")
+        vm.save()
+        assertEquals(AmountError.NOT_POSITIVE, vm.uiState.value.amountError)
+
+        vm.onAmountChange("abc")
+        vm.save()
+        assertEquals(AmountError.NOT_POSITIVE, vm.uiState.value.amountError)
+        assertTrue(txRepo.items.value.isEmpty())
+
+        vm.onTypeChange(TransactionType.INCOME)
+        assertEquals(TransactionType.INCOME, vm.uiState.value.category.type)
+    }
+
+    @Test
+    fun addTransactionViewModel_editsExistingTransactionPreservingIdAndDate() = runTest {
+        val original = Transaction(
+            id = 42L,
+            amount = 5000.0,
+            currency = "KZT",
+            type = TransactionType.EXPENSE,
+            category = Category.FOOD,
+            note = "Ескі ескертпе",
+            dateMillis = 123456L
+        )
+        val txRepo = FakeTxRepo(listOf(original))
+        val vm = AddTransactionViewModel(txRepo, FakeSettingsRepo("KZT"), nowProvider = { 999999L })
+
+        vm.loadForEdit(42L)
+        assertTrue(vm.uiState.value.isEditing)
+        assertEquals("5000", vm.uiState.value.amountInput)
+
+        vm.onAmountChange("7500")
+        vm.onCategoryChange(Category.TRANSPORT)
+        vm.onNoteChange("  Жаңартылған  ")
+        vm.save()
+
+        assertEquals(1, txRepo.items.value.size)
+        val updated = txRepo.items.value.first()
+        assertEquals(42L, updated.id)
+        assertEquals(7500.0, updated.amount, 0.001)
+        assertEquals(Category.TRANSPORT, updated.category)
+        assertEquals("Жаңартылған", updated.note)
+        assertEquals(123456L, updated.dateMillis)
+    }
+
+    @Test
+    fun homeViewModel_countsSkippedWhenCurrencyRateMissing() = runTest {
+        val txs = listOf(
+            Transaction(1, 10000.0, "KZT", TransactionType.INCOME, Category.SALARY, dateMillis = 200L),
+            Transaction(2, 50.0, "UNKNOWN", TransactionType.EXPENSE, Category.FOOD, dateMillis = 100L)
+        )
+        val vm = HomeViewModel(FakeTxRepo(txs), FakeRatesRepo(), FakeSettingsRepo("KZT"))
+        val job = backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { vm.uiState.collect {} }
+
+        val state = vm.uiState.value as HomeUiState.Success
+        assertEquals(10000.0, state.balance, 0.001)
+        assertEquals(1, state.skippedCount)
+        job.cancel()
+    }
+
+    @Test
     fun analyticsViewModel_switchesPeriod() = runTest {
         val zone = ZoneOffset.UTC
         val dec = LocalDate.of(2026, 12, 25).atStartOfDay(zone).toInstant().toEpochMilli()
@@ -114,6 +179,7 @@ private class FakeTxRepo(initial: List<Transaction> = emptyList()) : Transaction
     val items = MutableStateFlow(initial)
     private var nextId = (initial.maxOfOrNull { it.id } ?: 0L) + 1L
     override fun observeTransactions(): Flow<List<Transaction>> = items.asStateFlow()
+    override suspend fun getById(id: Long): Transaction? = items.value.firstOrNull { it.id == id }
     override suspend fun add(transaction: Transaction) {
         val id = if (transaction.id == 0L) nextId++ else transaction.id
         items.update { old -> old.filterNot { it.id == id } + transaction.copy(id = id) }

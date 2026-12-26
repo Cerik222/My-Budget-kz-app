@@ -134,6 +134,7 @@ class HomeViewModel(
 @Composable
 fun HomeRoute(
     onAddClick: () -> Unit,
+    onEditClick: (Long) -> Unit = {},
     viewModel: HomeViewModel = viewModel(factory = AppViewModelProvider.Factory)
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
@@ -150,7 +151,7 @@ fun HomeRoute(
         }
     }
 
-    HomeScreen(uiState, snackbarHostState, onAddClick, viewModel::deleteTransaction)
+    HomeScreen(uiState, snackbarHostState, onAddClick, onEditClick, viewModel::deleteTransaction)
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -159,6 +160,7 @@ fun HomeScreen(
     uiState: HomeUiState,
     snackbarHostState: SnackbarHostState,
     onAddClick: () -> Unit,
+    onEditClick: (Long) -> Unit,
     onDeleteClick: (Transaction) -> Unit
 ) {
     val moneyColors = LocalMoneyColors.current
@@ -246,7 +248,10 @@ fun HomeScreen(
                     } else {
                         items(uiState.items, key = { it.id }) { tx ->
                             val color = if (tx.type == TransactionType.INCOME) moneyColors.income else moneyColors.expense
-                            Card(modifier = Modifier.fillMaxWidth()) {
+                            Card(
+                                onClick = { onEditClick(tx.id) },
+                                modifier = Modifier.fillMaxWidth()
+                            ) {
                                 Row(
                                     modifier = Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 12.dp),
                                     verticalAlignment = Alignment.CenterVertically
@@ -280,6 +285,6 @@ fun HomeScreen(
 @Composable
 private fun HomePreview() {
     MyBudgetTheme {
-        HomeScreen(HomeUiState.Success(0.0, 0.0, 0.0, "KZT", emptyList(), 0), remember { SnackbarHostState() }, {}, {})
+        HomeScreen(HomeUiState.Success(0.0, 0.0, 0.0, "KZT", emptyList(), 0), remember { SnackbarHostState() }, {}, {}, {})
     }
 }
