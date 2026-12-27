@@ -6,6 +6,7 @@ import androidx.work.Constraints
 import androidx.work.CoroutineWorker
 import androidx.work.ExistingPeriodicWorkPolicy
 import androidx.work.NetworkType
+import androidx.work.PeriodicWorkRequest
 import androidx.work.PeriodicWorkRequestBuilder
 import androidx.work.WorkManager
 import androidx.work.WorkerParameters
@@ -25,32 +26,40 @@ class RatesSyncWorker(
 
     override suspend fun doWork(): Result {
         val app = applicationContext as? MyBudgetApp ?: return Result.failure()
-        return when (val res = app.container.ratesRepository.refresh()) {
+        return mapRefreshResult(app.container.ratesRepository.refresh())
+    }
+
+    companion object {
+        internal const val WORK_NAME = "rates_periodic_sync"
+        internal const val REPEAT_INTERVAL_HOURS = 12L
+        internal const val BACKOFF_DELAY_SECONDS = 30L
+
+        /** Желі нәтижесін WorkManager Result күйіне аударады (желі/таймаут қатесінде retry). */
+        internal fun mapRefreshResult(result: RefreshResult): Result = when (result) {
             is RefreshResult.Success -> Result.success()
-            is RefreshResult.Failure -> when (res.error) {
+            is RefreshResult.Failure -> when (result.error) {
                 AppError.NO_INTERNET, AppError.TIMEOUT -> Result.retry()
                 else -> Result.failure()
             }
         }
-    }
 
-    companion object {
-        private const val WORK_NAME = "rates_periodic_sync"
-
-        fun schedule(context: Context) {
+        /** 12 сағаттық мерзімді WorkManager сұранысын (CONNECTED + EXPONENTIAL) құрады. */
+        internal fun buildPeriodicRequest(): PeriodicWorkRequest {
             val constraints = Constraints.Builder()
                 .setRequiredNetworkType(NetworkType.CONNECTED)
                 .build()
 
-            val request = PeriodicWorkRequestBuilder<RatesSyncWorker>(12, TimeUnit.HOURS)
+            return PeriodicWorkRequestBuilder<RatesSyncWorker>(REPEAT_INTERVAL_HOURS, TimeUnit.HOURS)
                 .setConstraints(constraints)
-                .setBackoffCriteria(BackoffPolicy.EXPONENTIAL, 30, TimeUnit.SECONDS)
+                .setBackoffCriteria(BackoffPolicy.EXPONENTIAL, BACKOFF_DELAY_SECONDS, TimeUnit.SECONDS)
                 .build()
+        }
 
+        fun schedule(context: Context) {
             WorkManager.getInstance(context).enqueueUniquePeriodicWork(
                 WORK_NAME,
                 ExistingPeriodicWorkPolicy.KEEP,
-                request
+                buildPeriodicRequest()
             )
         }
     }
