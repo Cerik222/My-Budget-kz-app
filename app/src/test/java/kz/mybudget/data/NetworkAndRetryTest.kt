@@ -1,5 +1,6 @@
 package kz.mybudget.data
 
+import androidx.work.ListenableWorker
 import com.google.gson.Gson
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -17,6 +18,7 @@ import kz.mybudget.data.repository.NetworkRatesRepository
 import kz.mybudget.domain.model.AppError
 import kz.mybudget.domain.model.RefreshResult
 import kz.mybudget.util.retryWithBackoff
+import kz.mybudget.worker.RatesSyncWorker
 import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.ResponseBody.Companion.toResponseBody
 import okhttp3.logging.HttpLoggingInterceptor
@@ -220,6 +222,38 @@ class NetworkAndRetryTest {
         assertNull(dto.baseCode)
         assertNull(dto.timeLastUpdateUnix)
         assertNull(dto.rates)
+    }
+
+    @Test
+    fun ratesSyncWorker_mapsRefreshResultToWorkManagerResult() {
+        assertEquals(
+            ListenableWorker.Result.success(),
+            RatesSyncWorker.mapRefreshResult(RefreshResult.Success(10))
+        )
+        assertEquals(
+            ListenableWorker.Result.retry(),
+            RatesSyncWorker.mapRefreshResult(RefreshResult.Failure(AppError.NO_INTERNET))
+        )
+        assertEquals(
+            ListenableWorker.Result.retry(),
+            RatesSyncWorker.mapRefreshResult(RefreshResult.Failure(AppError.TIMEOUT))
+        )
+        assertEquals(
+            ListenableWorker.Result.failure(),
+            RatesSyncWorker.mapRefreshResult(RefreshResult.Failure(AppError.SERVER))
+        )
+        assertEquals(
+            ListenableWorker.Result.failure(),
+            RatesSyncWorker.mapRefreshResult(RefreshResult.Failure(AppError.EMPTY_RESPONSE))
+        )
+    }
+
+    @Test
+    fun ratesSyncWorker_buildsPeriodicRequestEvery12Hours() {
+        val request = RatesSyncWorker.buildPeriodicRequest()
+        assertNotNull(request.id)
+        assertEquals(12L, RatesSyncWorker.REPEAT_INTERVAL_HOURS)
+        assertEquals(30L, RatesSyncWorker.BACKOFF_DELAY_SECONDS)
     }
 
     private fun httpException(code: Int): HttpException {
