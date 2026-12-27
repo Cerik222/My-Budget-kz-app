@@ -72,9 +72,13 @@
     <string name="rates_title">Валюта бағамы</string>
     <string name="rates_refresh">Жаңарту</string>
     <string name="rates_search">Валюта іздеу (KZT, EUR…)</string>
+    <string name="rates_filter_main">Негізгі</string>
+    <string name="rates_filter_all">Барлығы</string>
     <string name="rates_stale">Бағам 24 сағаттан артық ескірді</string>
     <string name="rates_empty_title">Бағамдар әлі жүктелмеген</string>
     <string name="rates_empty_text">«Жаңарту» батырмасын басыңыз</string>
+    <string name="rates_search_empty_title">Ештеңе табылмады</string>
+    <string name="rates_search_empty_text">Басқа валюта кодын жазып немесе «Барлығы» сүзгісін таңдаңыз</string>
     <string name="rates_converter_title">Валюта конвертері</string>
     <string name="rates_from">Қайдан</string>
     <string name="rates_to">Қайда</string>

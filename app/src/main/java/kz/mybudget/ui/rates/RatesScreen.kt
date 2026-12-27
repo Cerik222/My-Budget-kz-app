@@ -1,5 +1,6 @@
 package kz.mybudget.ui.rates
 
+import android.content.res.Configuration
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -19,6 +20,7 @@ import androidx.compose.material.icons.filled.SwapHoriz
 import androidx.compose.material3.Card
 import androidx.compose.material3.ElevatedCard
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
@@ -42,6 +44,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -64,6 +67,7 @@ import kz.mybudget.R
 import kz.mybudget.data.repository.RatesRepository
 import kz.mybudget.domain.CurrencyConverter
 import kz.mybudget.domain.model.AppError
+import kz.mybudget.domain.model.Currencies
 import kz.mybudget.domain.model.CurrencyRate
 import kz.mybudget.domain.model.RefreshResult
 import kz.mybudget.ui.AppViewModelProvider
@@ -72,9 +76,16 @@ import kz.mybudget.ui.components.EmptyView
 import kz.mybudget.ui.components.ErrorView
 import kz.mybudget.ui.components.LoadingView
 import kz.mybudget.ui.components.message
+import kz.mybudget.ui.theme.MyBudgetTheme
 import kz.mybudget.util.formatMoney
 import kz.mybudget.util.toAmountOrNull
 import kz.mybudget.util.toDateTimeText
+
+/** Валюталар тізімін сүзу режимі: тек негізгі валюталар немесе барлығы. */
+enum class RatesFilter {
+    MAIN,
+    ALL
+}
 
 /** 12 және 13-дәріс: debounce(300) + distinctUntilChanged + offline-first Room + SharedFlow қатесі. */
 sealed class RatesUiState {
@@ -83,6 +94,7 @@ sealed class RatesUiState {
     data class Success(
         val items: List<CurrencyRate>,
         val allRates: List<CurrencyRate>,
+        val selectedFilter: RatesFilter,
         val isRefreshing: Boolean,
         val isStale: Boolean,
         val updatedAtMillis: Long
@@ -98,6 +110,9 @@ class RatesViewModel(
     private val _query = MutableStateFlow("")
     val query: StateFlow<String> = _query.asStateFlow()
 
+    private val _filter = MutableStateFlow(RatesFilter.MAIN)
+    val filter: StateFlow<RatesFilter> = _filter.asStateFlow()
+
     private val isRefreshing = MutableStateFlow(false)
     private val lastError = MutableStateFlow<AppError?>(null)
 
@@ -107,19 +122,30 @@ class RatesViewModel(
     val uiState: StateFlow<RatesUiState> = combine(
         ratesRepository.observeRates(),
         _query.debounce(300).distinctUntilChanged(),
+        _filter,
         isRefreshing,
         lastError
-    ) { rates, q, refreshing, err ->
+    ) { rates, q, selectedFilter, refreshing, err ->
         if (rates.isEmpty() && refreshing) return@combine RatesUiState.Loading
         if (rates.isEmpty() && err != null) return@combine RatesUiState.Error(err)
 
-        val filtered = if (q.isBlank()) rates else rates.filter { it.code.contains(q.trim(), ignoreCase = true) }
+        // Сүзгі: «Негізгі» таңдалса Currencies.supported ішіндегі валюталар ғана қалады
+        val byFilter = when (selectedFilter) {
+            RatesFilter.MAIN -> rates.filter { it.code in Currencies.supported }
+            RatesFilter.ALL -> rates
+        }
+        val filtered = if (q.isBlank()) {
+            byFilter
+        } else {
+            byFilter.filter { it.code.contains(q.trim(), ignoreCase = true) }
+        }
         val updatedAt = rates.maxOfOrNull { it.updatedAtMillis } ?: 0L
         val stale = updatedAt > 0L && (nowProvider() - updatedAt) > DAY_MILLIS
 
         RatesUiState.Success(
             items = filtered,
             allRates = rates,
+            selectedFilter = selectedFilter,
             isRefreshing = refreshing,
             isStale = stale,
             updatedAtMillis = updatedAt
@@ -132,6 +158,10 @@ class RatesViewModel(
 
     fun onQueryChange(value: String) {
         _query.value = value
+    }
+
+    fun onFilterChange(value: RatesFilter) {
+        _filter.value = value
     }
 
     fun refresh() {
@@ -186,6 +216,7 @@ fun RatesRoute(
         query = query,
         snackbarHostState = snackbarHostState,
         onQueryChange = viewModel::onQueryChange,
+        onFilterChange = viewModel::onFilterChange,
         onRefresh = viewModel::refresh
     )
 }
@@ -197,6 +228,7 @@ fun RatesScreen(
     query: String,
     snackbarHostState: SnackbarHostState,
     onQueryChange: (String) -> Unit,
+    onFilterChange: (RatesFilter) -> Unit,
     onRefresh: () -> Unit
 ) {
     var convAmount by rememberSaveable { mutableStateOf("100") }
@@ -297,6 +329,22 @@ fun RatesScreen(
                             )
                         }
 
+                        // Негізгі валюталар мен барлық валютаны ауыстыру сүзгісі
+                        item(key = "filter") {
+                            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                FilterChip(
+                                    selected = uiState.selectedFilter == RatesFilter.MAIN,
+                                    onClick = { onFilterChange(RatesFilter.MAIN) },
+                                    label = { Text(stringResource(R.string.rates_filter_main)) }
+                                )
+                                FilterChip(
+                                    selected = uiState.selectedFilter == RatesFilter.ALL,
+                                    onClick = { onFilterChange(RatesFilter.ALL) },
+                                    label = { Text(stringResource(R.string.rates_filter_all)) }
+                                )
+                            }
+                        }
+
                         if (uiState.updatedAtMillis > 0L) {
                             item(key = "updated") {
                                 Text(
@@ -309,9 +357,15 @@ fun RatesScreen(
 
                         if (uiState.items.isEmpty()) {
                             item(key = "empty") {
+                                // Бағамдар жүктелген, бірақ іздеу/сүзгі бойынша табылмаған жағдайды бөлек көрсетеміз
+                                val isSearchEmpty = uiState.allRates.isNotEmpty()
                                 EmptyView(
-                                    title = stringResource(R.string.rates_empty_title),
-                                    text = stringResource(R.string.rates_empty_text),
+                                    title = stringResource(
+                                        if (isSearchEmpty) R.string.rates_search_empty_title else R.string.rates_empty_title
+                                    ),
+                                    text = stringResource(
+                                        if (isSearchEmpty) R.string.rates_search_empty_text else R.string.rates_empty_text
+                                    ),
                                     modifier = Modifier.fillMaxWidth().height(200.dp)
                                 )
                             }
@@ -334,5 +388,34 @@ fun RatesScreen(
                 }
             }
         }
+    }
+}
+
+@Preview(name = "Rates Light", showBackground = true)
+@Preview(name = "Rates Dark", showBackground = true, uiMode = Configuration.UI_MODE_NIGHT_YES)
+@Composable
+private fun RatesScreenPreview() {
+    val sampleRates = listOf(
+        CurrencyRate("KZT", 518.5, 1_735_084_951_000L),
+        CurrencyRate("EUR", 0.96, 1_735_084_951_000L),
+        CurrencyRate("RUB", 99.4, 1_735_084_951_000L),
+        CurrencyRate("USD", 1.0, 1_735_084_951_000L)
+    )
+    MyBudgetTheme {
+        RatesScreen(
+            uiState = RatesUiState.Success(
+                items = sampleRates,
+                allRates = sampleRates,
+                selectedFilter = RatesFilter.MAIN,
+                isRefreshing = false,
+                isStale = false,
+                updatedAtMillis = 1_735_084_951_000L
+            ),
+            query = "",
+            snackbarHostState = remember { SnackbarHostState() },
+            onQueryChange = {},
+            onFilterChange = {},
+            onRefresh = {}
+        )
     }
 }
