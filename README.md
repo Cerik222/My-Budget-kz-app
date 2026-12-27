@@ -8,7 +8,7 @@
 
 ## Негізгі мүмкіндіктер
 
-- **Басты экран (`Басты`):** негізгі валютадағы (әдепкі **KZT ₸**) жалпы баланс, кіріс пен шығыс сомалары, операциялар тізімі, өшіру және `Snackbar` арқылы **«Қайтару» (Undo)** мүмкіндігі.
+- **Басты экран (`Басты`):** негізгі валютадағы (әдепкі **KZT ₸**) жалпы баланс, кіріс пен шығыс сомалары, операциялар тізімі, операцияны басып **өзгерту (Edit)**, өшіру және `Snackbar` арқылы **«Қайтару» (Undo)** мүмкіндігі.
 - **Операция қосу (`+`):** кіріс/шығыс таңдау, соманы тексеру (`> 0`, бос орын мен үтірді таниды), валюта (`KZT`, `USD`, `EUR`, `RUB`, `CNY`, `GBP`, `TRY`, `KGS`, `UZS`, `AED`), санаттар (`FilterChip`) және ескертпе.
 - **Аналитика (`Аналитика`):** «Осы ай / Барлық уақыт» сүзгісі, `groupingBy { ... }.fold(...)` арқылы санат бойынша шығыстар мен пайыздар (`LinearProgressIndicator`), сондай-ақ автоматты қаржылық кеңестер (ең көп шығыс санаты және жинақ үлесі).
 - **Валюта бағамы және конвертер (`Бағам`):** `open.er-api.com` API-інен нақты бағамдарды жүктеу, `debounce(300)` іздеу, кірістірілген валюта конвертері, >24 сағат ескіру ескертуі және қолмен жаңарту.
@@ -79,10 +79,11 @@ app/src/main/java/kz/mybudget/
 
 ## Тестілеу және релиз көрсеткіштері
 
-- **Юнит-тесттер:** **22 / 22 тест сәтті өтті** (`./gradlew testDebugUnitTest`):
+- **Юнит-тесттер:** **28 / 28 тест сәтті өтті** (`./gradlew testDebugUnitTest`):
   - `NetworkAndRetryTest` — 11 тест (Retrofit/OkHttp баптауы, DTO парсинг, `HttpException`, `SocketTimeoutException`, `IOException`, `Retry` және `CancellationException`)
   - `DomainAndUtilsTest` — 7 тест (`CurrencyConverter`, `Analytics` + `groupingBy`, қаржылық кеңестер, мапперлер, `Extensions`)
-  - `ViewModelsTest` — 4 тест (`HomeViewModel`, `AddTransactionViewModel`, `AnalyticsViewModel`, `RatesViewModel` — Fake репозиторийлермен)
+  - `ViewModelsTest` — 10 тест (`HomeViewModel`, `AddTransactionViewModel` қосу/өңдеу/валидация, `AnalyticsViewModel`, `RatesViewModel` сүзгі + `debounce`, `ProfileViewModel` `SharedFlow` — Fake репозиторийлермен)
+- **Қорғау сұрақтары (20 сұрақ-жауап):** [docs/DEFENSE_20_QA.md](docs/DEFENSE_20_QA.md)
 - **R8 релиз оңтайландыруы:**
   - Debug APK: **17.91 МБ**
   - Release APK (R8 `isMinifyEnabled = true`, `isShrinkResources = true`): **1.54 МБ**
