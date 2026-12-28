@@ -4,6 +4,7 @@ import android.content.res.Configuration
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -45,12 +46,15 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -71,7 +75,9 @@ import kz.mybudget.ui.components.KazakhOyuStrip
 import kz.mybudget.ui.components.KazakhOyuWatermark
 import kz.mybudget.ui.theme.LocalMoneyColors
 import kz.mybudget.ui.theme.MyBudgetTheme
+import kz.mybudget.util.LocaleHelper
 import kz.mybudget.util.currencySymbol
+import kz.mybudget.util.findActivity
 
 /** 12-дәріс: баптаулар StateFlow-ы және сақталғанын хабарлайтын бір реттік SharedFlow оқиғасы. */
 class ProfileViewModel(
@@ -104,6 +110,8 @@ fun ProfileRoute(
     val currency by viewModel.mainCurrency.collectAsStateWithLifecycle()
     val snackbarHostState = remember { SnackbarHostState() }
     val savedMessage = stringResource(R.string.profile_saved)
+    val context = LocalContext.current
+    val currentLanguage = remember { LocaleHelper.getLanguage(context) }
 
     LaunchedEffect(viewModel) {
         viewModel.savedEvents.collectLatest {
@@ -117,7 +125,15 @@ fun ProfileRoute(
         mainCurrency = currency,
         snackbarHostState = snackbarHostState,
         onSaveName = viewModel::onNameChange,
-        onCurrencyChange = viewModel::onCurrencyChange
+        onCurrencyChange = viewModel::onCurrencyChange,
+        currentLanguage = currentLanguage,
+        onLanguageChange = { lang ->
+            // Тілді сақтап, Activity-ді қайта жасаймыз — барлық мәтін жаңа тілде жүктеледі
+            if (lang != currentLanguage) {
+                LocaleHelper.setLanguage(context, lang)
+                context.findActivity()?.recreate()
+            }
+        }
     )
 }
 
@@ -127,7 +143,9 @@ fun ProfileScreen(
     mainCurrency: String,
     snackbarHostState: SnackbarHostState,
     onSaveName: (String) -> Unit,
-    onCurrencyChange: (String) -> Unit
+    onCurrencyChange: (String) -> Unit,
+    currentLanguage: String = LocaleHelper.KAZAKH,
+    onLanguageChange: (String) -> Unit = {}
 ) {
     var nameInput by rememberSaveable(userName) { mutableStateOf(userName) }
     val moneyColors = LocalMoneyColors.current
@@ -234,6 +252,72 @@ fun ProfileScreen(
                             alpha = 0.55f
                         )
                     }
+                }
+            }
+
+            // Тіл ауыстыру бөлімі (Қазақша / Русский / English)
+            Text(
+                text = stringResource(R.string.profile_language_header),
+                style = MaterialTheme.typography.labelMedium,
+                letterSpacing = 1.4.sp,
+                fontWeight = FontWeight.ExtraBold,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+            Card(
+                shape = RoundedCornerShape(24.dp),
+                colors = CardDefaults.cardColors(containerColor = moneyColors.cardSurface),
+                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    Surface(
+                        color = moneyColors.warmPill,
+                        shape = RoundedCornerShape(18.dp),
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Row(
+                            modifier = Modifier.fillMaxWidth().padding(4.dp),
+                            horizontalArrangement = Arrangement.spacedBy(4.dp)
+                        ) {
+                            listOf(
+                                Triple(LocaleHelper.KAZAKH, "🇰🇿", stringResource(R.string.lang_kk)),
+                                Triple(LocaleHelper.RUSSIAN, "🇷🇺", stringResource(R.string.lang_ru)),
+                                Triple(LocaleHelper.ENGLISH, "🇬🇧", stringResource(R.string.lang_en))
+                            ).forEach { (code, flag, title) ->
+                                val selected = code == currentLanguage
+                                Surface(
+                                    color = if (selected) moneyColors.cardSurface else Color.Transparent,
+                                    shape = RoundedCornerShape(14.dp),
+                                    shadowElevation = if (selected) 1.dp else 0.dp,
+                                    border = if (selected) BorderStroke(1.dp, moneyColors.kazakhGold.copy(alpha = 0.6f)) else null,
+                                    modifier = Modifier
+                                        .weight(1f)
+                                        .clip(RoundedCornerShape(14.dp))
+                                        .clickable { onLanguageChange(code) }
+                                ) {
+                                    Column(
+                                        modifier = Modifier.padding(vertical = 8.dp),
+                                        horizontalAlignment = Alignment.CenterHorizontally
+                                    ) {
+                                        Text(text = flag, fontSize = 20.sp)
+                                        Text(
+                                            text = title,
+                                            style = MaterialTheme.typography.labelMedium,
+                                            fontWeight = if (selected) FontWeight.ExtraBold else FontWeight.Medium,
+                                            color = if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
+                                            textAlign = TextAlign.Center,
+                                            maxLines = 1
+                                        )
+                                    }
+                                }
+                            }
+                        }
+                    }
+                    Text(
+                        text = stringResource(R.string.profile_language_hint),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
                 }
             }
 

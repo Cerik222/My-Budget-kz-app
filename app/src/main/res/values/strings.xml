@@ -113,4 +113,11 @@
     <string name="profile_mascot_title">Барыс — қаржы көмекшіңіз</string>
     <string name="profile_mascot_subtitle">Ұлттық нақыштағы заманауи бюджет есебі. Барлық есеп теңгеде және 10 валютада.</string>
     <string name="profile_settings_header">БЮДЖЕТ БАПТАУЛАРЫ</string>
+
+    <!-- Тіл ауыстыру -->
+    <string name="profile_language_header">ҚОЛДАНБА ТІЛІ</string>
+    <string name="profile_language_hint">Тілді таңдаңыз — қолданба бірден ауысады.</string>
+    <string name="lang_kk" translatable="false">Қазақша</string>
+    <string name="lang_ru" translatable="false">Русский</string>
+    <string name="lang_en" translatable="false">English</string>
 </resources>

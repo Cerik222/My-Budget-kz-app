@@ -1,0 +1,113 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Ағылшынша аударма (values-en) -->
+<resources>
+    <string name="app_name">My Budget kz</string>
+
+    <string name="nav_home">Home</string>
+    <string name="nav_analytics">Analytics</string>
+    <string name="nav_rates">Rates</string>
+    <string name="nav_profile">Profile</string>
+    <string name="back">Back</string>
+    <string name="state_loading">Loading…</string>
+    <string name="state_retry">Retry</string>
+
+    <string name="home_balance_label">Total balance</string>
+    <string name="home_income">Income</string>
+    <string name="home_expense">Expense</string>
+    <string name="home_operations">Transactions</string>
+    <string name="home_filter_all">All</string>
+    <string name="home_spent_ratio">Spent: %1$d%%</string>
+    <string name="home_saved_ratio">Saved: %1$d%%</string>
+    <string name="home_barys_title">Barys tip</string>
+    <string name="home_barys_headline_good">Your savings look great.</string>
+    <string name="home_barys_headline_warn">Let us watch the spending.</string>
+    <string name="home_barys_headline_welcome">Let us start together!</string>
+    <string name="home_barys_good">You are saving %1$d%% of your income.</string>
+    <string name="home_barys_warn">Spending reached %1$d%%, time to save.</string>
+    <string name="home_barys_welcome">Add your first transaction and I will do the math.</string>
+    <string name="home_section_tag">PERSONAL BUDGET</string>
+    <string name="analytics_quote_author">— Barys, your budget buddy</string>
+    <string name="home_empty_title">No transactions yet</string>
+    <string name="home_empty_text">Tap «+» to add your first income or expense</string>
+    <string name="home_skipped_warning">%1$d transactions without a rate are not in the balance</string>
+    <string name="home_deleted">Transaction deleted</string>
+    <string name="home_undo">Undo</string>
+    <string name="home_delete_desc">Delete transaction</string>
+    <string name="add_transaction">New transaction</string>
+    <string name="home_add_short">Add</string>
+    <string name="edit_transaction">Edit transaction</string>
+    <string name="add_amount_label">Amount</string>
+    <string name="add_amount_hint">For example: 15000</string>
+    <string name="add_amount_err_empty">Enter an amount</string>
+    <string name="add_amount_err_positive">Amount must be greater than 0</string>
+    <string name="add_currency">Currency</string>
+    <string name="add_category">Category</string>
+    <string name="add_note">Note (optional)</string>
+    <string name="add_save">Save</string>
+    <string name="add_update">Update</string>
+
+    <string name="cat_food">Food</string>
+    <string name="cat_transport">Transport</string>
+    <string name="cat_housing">Housing</string>
+    <string name="cat_health">Health</string>
+    <string name="cat_education">Education</string>
+    <string name="cat_entertainment">Fun</string>
+    <string name="cat_shopping">Shopping</string>
+    <string name="cat_other_expense">Other expense</string>
+    <string name="cat_salary">Salary</string>
+    <string name="cat_scholarship">Scholarship</string>
+    <string name="cat_gift">Gift</string>
+    <string name="cat_other_income">Other income</string>
+
+    <string name="err_no_internet">No internet. Showing saved data.</string>
+    <string name="err_no_internet_empty">No internet and rates are not loaded yet. Check your connection and try again.</string>
+    <string name="err_timeout">The server took too long to respond.</string>
+    <string name="err_server">A server error occurred.</string>
+    <string name="err_empty">The server returned an empty response.</string>
+    <string name="err_unknown">Unknown error.</string>
+
+    <string name="analytics_month">This month</string>
+    <string name="analytics_all">All time</string>
+    <string name="analytics_balance">Net balance</string>
+    <string name="analytics_skipped_warning">%1$d transactions without a rate were skipped. Refresh rates on the Rates tab.</string>
+    <string name="analytics_by_category">Spending by category</string>
+    <string name="analytics_chart_title">Spending chart</string>
+    <string name="analytics_chart_hint">Tap a category to see the amount</string>
+    <string name="analytics_distribution">Spending share</string>
+    <string name="analytics_no_expenses">No expenses in this period</string>
+    <string name="analytics_empty_title">No data for analytics</string>
+    <string name="analytics_empty_text">Add a transaction on the Home screen</string>
+    <string name="analytics_insights_title">Money tips</string>
+    <string name="analytics_insight_top_category">Top spending — «%1$s» category (%2$d%%).</string>
+    <string name="analytics_insight_savings_positive">Savings rate: %1$d%% of income kept.</string>
+    <string name="analytics_insight_savings_negative">Heads up: expenses exceeded income.</string>
+
+    <string name="rates_title">Exchange rates</string>
+    <string name="rates_refresh">Refresh</string>
+    <string name="rates_search">Search currency (KZT, EUR…)</string>
+    <string name="rates_filter_main">Main</string>
+    <string name="rates_filter_all">All</string>
+    <string name="rates_stale">Rates are older than 24 hours</string>
+    <string name="rates_empty_title">Rates are not loaded yet</string>
+    <string name="rates_empty_text">Tap «Refresh»</string>
+    <string name="rates_search_empty_title">Nothing found</string>
+    <string name="rates_search_empty_text">Type another currency code or choose «All»</string>
+    <string name="rates_converter_title">Currency converter</string>
+    <string name="rates_from">From</string>
+    <string name="rates_to">To</string>
+    <string name="rates_result">Result: %1$s</string>
+    <string name="rates_updated">Updated: %1$s</string>
+    <string name="profile_title">Profile and settings</string>
+    <string name="profile_name">User name</string>
+    <string name="profile_main_currency">Main currency</string>
+    <string name="profile_saved">Saved</string>
+    <string name="profile_default_user">User</string>
+    <string name="profile_offline_title">Offline-first storage</string>
+    <string name="profile_offline_note">All transactions and rates are stored in the Room database (Offline-first).</string>
+    <string name="profile_mascot_title">Barys — your money helper</string>
+    <string name="profile_mascot_subtitle">Modern budgeting with a Kazakh touch. Everything in tenge and 10 currencies.</string>
+    <string name="profile_settings_header">BUDGET SETTINGS</string>
+
+    <string name="profile_language_header">APP LANGUAGE</string>
+    <string name="profile_language_hint">Choose a language — the app switches instantly.</string>
+</resources>

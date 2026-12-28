@@ -1,0 +1,113 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Орысша аударма (values-ru) -->
+<resources>
+    <string name="app_name">My Budget kz</string>
+
+    <string name="nav_home">Главная</string>
+    <string name="nav_analytics">Аналитика</string>
+    <string name="nav_rates">Курсы</string>
+    <string name="nav_profile">Профиль</string>
+    <string name="back">Назад</string>
+    <string name="state_loading">Загрузка…</string>
+    <string name="state_retry">Повторить</string>
+
+    <string name="home_balance_label">Общий баланс</string>
+    <string name="home_income">Доход</string>
+    <string name="home_expense">Расход</string>
+    <string name="home_operations">Операции</string>
+    <string name="home_filter_all">Все</string>
+    <string name="home_spent_ratio">Доля расходов: %1$d%%</string>
+    <string name="home_saved_ratio">Накоплено: %1$d%%</string>
+    <string name="home_barys_title">Совет Барыса</string>
+    <string name="home_barys_headline_good">Накопления идут отлично.</string>
+    <string name="home_barys_headline_warn">Давайте следить за расходами.</string>
+    <string name="home_barys_headline_welcome">Начнём вместе!</string>
+    <string name="home_barys_good">Вы сохраняете %1$d%% своего дохода.</string>
+    <string name="home_barys_warn">Расходы достигли %1$d%%, пора экономить.</string>
+    <string name="home_barys_welcome">Добавьте первую операцию — я всё посчитаю.</string>
+    <string name="home_section_tag">ЛИЧНЫЙ БЮДЖЕТ</string>
+    <string name="analytics_quote_author">— Барыс, ваш бюджетный друг</string>
+    <string name="home_empty_title">Операций пока нет</string>
+    <string name="home_empty_text">Нажмите «+», чтобы добавить первый доход или расход</string>
+    <string name="home_skipped_warning">%1$d операций без курса не вошли в баланс</string>
+    <string name="home_deleted">Операция удалена</string>
+    <string name="home_undo">Отменить</string>
+    <string name="home_delete_desc">Удалить операцию</string>
+    <string name="add_transaction">Новая операция</string>
+    <string name="home_add_short">Добавить</string>
+    <string name="edit_transaction">Изменить операцию</string>
+    <string name="add_amount_label">Сумма</string>
+    <string name="add_amount_hint">Например: 15000</string>
+    <string name="add_amount_err_empty">Введите сумму</string>
+    <string name="add_amount_err_positive">Сумма должна быть больше 0</string>
+    <string name="add_currency">Валюта</string>
+    <string name="add_category">Категория</string>
+    <string name="add_note">Заметка (необязательно)</string>
+    <string name="add_save">Сохранить</string>
+    <string name="add_update">Обновить</string>
+
+    <string name="cat_food">Еда</string>
+    <string name="cat_transport">Транспорт</string>
+    <string name="cat_housing">Жильё</string>
+    <string name="cat_health">Здоровье</string>
+    <string name="cat_education">Учёба</string>
+    <string name="cat_entertainment">Развлечения</string>
+    <string name="cat_shopping">Покупки</string>
+    <string name="cat_other_expense">Другой расход</string>
+    <string name="cat_salary">Зарплата</string>
+    <string name="cat_scholarship">Стипендия</string>
+    <string name="cat_gift">Подарок</string>
+    <string name="cat_other_income">Другой доход</string>
+
+    <string name="err_no_internet">Нет интернета. Показаны сохранённые данные.</string>
+    <string name="err_no_internet_empty">Нет интернета, а курсы ещё не загружены. Проверьте соединение и повторите.</string>
+    <string name="err_timeout">Время ожидания ответа сервера истекло.</string>
+    <string name="err_server">Произошла ошибка сервера.</string>
+    <string name="err_empty">Сервер вернул пустой ответ.</string>
+    <string name="err_unknown">Неизвестная ошибка.</string>
+
+    <string name="analytics_month">Этот месяц</string>
+    <string name="analytics_all">Всё время</string>
+    <string name="analytics_balance">Остаток</string>
+    <string name="analytics_skipped_warning">%1$d операций без курса не учтены. Обновите курсы на вкладке «Курсы».</string>
+    <string name="analytics_by_category">Расходы по категориям</string>
+    <string name="analytics_chart_title">График расходов</string>
+    <string name="analytics_chart_hint">Нажмите на категорию, чтобы увидеть сумму</string>
+    <string name="analytics_distribution">Доля расходов</string>
+    <string name="analytics_no_expenses">За выбранный период расходов нет</string>
+    <string name="analytics_empty_title">Нет данных для аналитики</string>
+    <string name="analytics_empty_text">Добавьте операцию на главной</string>
+    <string name="analytics_insights_title">Финансовые советы</string>
+    <string name="analytics_insight_top_category">Больше всего трат — категория «%1$s» (%2$d%%).</string>
+    <string name="analytics_insight_savings_positive">Накопления: сохранено %1$d%% дохода.</string>
+    <string name="analytics_insight_savings_negative">Внимание: расходы превысили доходы.</string>
+
+    <string name="rates_title">Курсы валют</string>
+    <string name="rates_refresh">Обновить</string>
+    <string name="rates_search">Поиск валюты (KZT, EUR…)</string>
+    <string name="rates_filter_main">Основные</string>
+    <string name="rates_filter_all">Все</string>
+    <string name="rates_stale">Курсы устарели более чем на 24 часа</string>
+    <string name="rates_empty_title">Курсы ещё не загружены</string>
+    <string name="rates_empty_text">Нажмите «Обновить»</string>
+    <string name="rates_search_empty_title">Ничего не найдено</string>
+    <string name="rates_search_empty_text">Введите другой код валюты или выберите «Все»</string>
+    <string name="rates_converter_title">Конвертер валют</string>
+    <string name="rates_from">Из</string>
+    <string name="rates_to">В</string>
+    <string name="rates_result">Результат: %1$s</string>
+    <string name="rates_updated">Обновлено: %1$s</string>
+    <string name="profile_title">Профиль и настройки</string>
+    <string name="profile_name">Имя пользователя</string>
+    <string name="profile_main_currency">Основная валюта</string>
+    <string name="profile_saved">Сохранено</string>
+    <string name="profile_default_user">Пользователь</string>
+    <string name="profile_offline_title">Офлайн-хранение</string>
+    <string name="profile_offline_note">Все операции и курсы хранятся в базе Room (Offline-first).</string>
+    <string name="profile_mascot_title">Барыс — ваш финансовый помощник</string>
+    <string name="profile_mascot_subtitle">Современный учёт бюджета в национальном стиле. Всё в тенге и 10 валютах.</string>
+    <string name="profile_settings_header">НАСТРОЙКИ БЮДЖЕТА</string>
+
+    <string name="profile_language_header">ЯЗЫК ПРИЛОЖЕНИЯ</string>
+    <string name="profile_language_hint">Выберите язык — приложение переключится сразу.</string>
+</resources>
