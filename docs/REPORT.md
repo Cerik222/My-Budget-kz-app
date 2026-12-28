@@ -14,7 +14,7 @@
 |---|---|---|---|
 | **Бақытбек** | `Cerik222` | Room (`transactions`, `Migration 1→2`), `OfflineTransactionRepository`, `Extensions`, Басты экран, Операция қосу | `MyBudgetDatabase.kt`, `Entities.kt`, `Mappers.kt`, `Repositories.kt`, `Extensions.kt`, `HomeScreen.kt`, `AddTransactionScreen.kt`, `MyBudgetKz_Report.pdf` |
 | **Нұрасыл** | `tiderk2-source` | Retrofit/OkHttp (`open.er-api.com`), `RateEntity`/`RateDao`, `Retry`, `NetworkRatesRepository`, `RatesScreen`, `CurrencyPicker`, Профиль, `WorkManager` | `RatesApi.kt`, `RatesResponseDto.kt`, `Retry.kt`, `RatesScreen.kt`, `ProfileScreen.kt`, `RatesSyncWorker.kt`, `NetworkAndRetryTest.kt`, `ViewModelsTest.kt`, `docs/REPORT.md` (PR #1, PR #6, `nurasyl/workmanager-and-docs`) |
-| **Нұрдаулет** | `Nurdau2499` | `CurrencyConverter`, `Analytics` (`groupingBy` + кеңестер), ортақ UI (`CommonUi`), тақырып (`Theme.kt`), навигация (`MyBudgetNavHost.kt`), Аналитика экраны, `StrictMode`, `LeakCanary`, R8, есеп | `Analytics.kt`, `AnalyticsScreen.kt`, `CommonUi.kt`, `Theme.kt`, `MyBudgetNavHost.kt`, `DomainAndUtilsTest.kt`, `proguard-rules.pro`, `docs/REPORT.md` (PR #2, PR #3, PR #4) |
+| **Нұрдаулет** | `Nurdau2499` | `CurrencyConverter`, `Analytics` (`groupingBy` + кеңестер), ортақ UI (`CommonUi`), тақырып (`Theme.kt`), навигация (`MyBudgetNavHost.kt`), Аналитика экраны, `StrictMode`, `LeakCanary`, R8, QA, презентация және есеп | `Analytics.kt`, `AnalyticsScreen.kt`, `CommonUi.kt`, `Theme.kt`, `MyBudgetNavHost.kt`, `DomainAndUtilsTest.kt`, `proguard-rules.pro`, `docs/REPORT.md`, `docs/TEST_CHECKLIST.md`, `docs/PRESENTATION.md` (PR #2, PR #3, PR #4, `nurdaulet/day3-qa-and-presentation`) |
 
 ---
 
@@ -53,8 +53,13 @@
 
 ### 3.3. Скриншоттар (`docs/screenshots/`)
 
-Эмуляторда барлық 4 табты, операция қосуды және экран бұруды тексергеннен кейін скриншоттар осы папкаға салынады:
+Эмулятордан түсірілген 5 экран скриншоты қосылды, ал сапа тексеруінің скриншоттары (LeakCanary, Memory Profiler) құрылғыда түсіріліп қосылады:
 
+- [x] `docs/screenshots/screen_1_home.png` — Басты экран
+- [x] `docs/screenshots/screen_2_add.png` — Операция қосу / өңдеу экраны
+- [x] `docs/screenshots/screen_3_analytics.png` — Аналитика және кеңестер экраны
+- [x] `docs/screenshots/screen_4_rates.png` — Валюта бағамы, `FilterChip` және конвертер экраны
+- [x] `docs/screenshots/screen_5_profile.png` — Профиль және баптаулар экраны
 - [ ] `docs/screenshots/leakcanary.png` — LeakCanary 2.14: **0 leaks** (жад ағуы жоқ)
 - [ ] `docs/screenshots/memory_profiler.png` — Android Studio Memory Profiler (тұрақты жад қолданысы)
 - [ ] `docs/screenshots/database_inspector.png` — Room Database Inspector (`transactions`, `rates` кестелері)
@@ -85,7 +90,7 @@
   - `proguard-rules.pro` ережелерін тексеру және есеп құрылымын (`docs/REPORT.md`) рәсімдеу.
 - **Команданың (соның ішінде Нұрдаулеттің) өзі тексерген және қайта өңдеген бөлігі:**
   - Тек курстың 2–15 дәрістерінде өтілген тәсілдер ғана қалдырылды (Hilt, Koin, RxJava және дәрісте жоқ `Canvas` графикасы алынып, Material 3 `LinearProgressIndicator` пен `Card` қолданылды).
-  - Барлық PR-лар жеке веткалармен (`nurdaulet/analytics-insights`, `nurdaulet/theme-previews`, `nurdaulet/quality-and-report`) тексеріліп, `./gradlew testDebugUnitTest` (JDK 21) арқылы барлық unit-тесттердің өтуі расталды.
+  - Барлық PR-лар жеке веткалармен (`nurdaulet/analytics-insights`, `nurdaulet/theme-previews`, `nurdaulet/quality-and-report`, `nurdaulet/day3-qa-and-presentation`) тексеріліп, `./gradlew testDebugUnitTest` (JDK 21) арқылы **30 / 30** unit-тесттің өтуі расталды.
   - Android Studio-да жарық/қараңғы режим, кішкентай экран (`320dp`), офлайн режим, LeakCanary және R8 release APK тексеріліп, қорғау сұрақтарына (`groupingBy`, `stateIn`, `LeakCanary`, `R8`) дайындық жасалды.
 - **Нұрасылдың (`tiderk2-source`) жеке үлесі және тексерген бөлігі:**
   - 3 бөлек ветка/PR арқылы өз аймағын жетілдірді: `nurasyl/network-and-error-tests` (PR #1), `nurasyl/rates-and-profile-ux` (PR #6), `nurasyl/workmanager-and-docs`.
