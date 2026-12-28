@@ -1,7 +1,9 @@
 package kz.mybudget.ui.rates
 
 import android.content.res.Configuration
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -10,15 +12,21 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.CurrencyExchange
 import androidx.compose.material.icons.filled.Refresh
+import androidx.compose.material.icons.filled.Schedule
+import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.SwapHoriz
 import androidx.compose.material3.Card
-import androidx.compose.material3.ElevatedCard
+import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
@@ -32,6 +40,7 @@ import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -41,11 +50,13 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewModelScope
@@ -76,7 +87,9 @@ import kz.mybudget.ui.components.EmptyView
 import kz.mybudget.ui.components.ErrorView
 import kz.mybudget.ui.components.LoadingView
 import kz.mybudget.ui.components.message
+import kz.mybudget.ui.theme.LocalMoneyColors
 import kz.mybudget.ui.theme.MyBudgetTheme
+import kz.mybudget.util.currencySymbol
 import kz.mybudget.util.formatMoney
 import kz.mybudget.util.toAmountOrNull
 import kz.mybudget.util.toDateTimeText
@@ -234,14 +247,35 @@ fun RatesScreen(
     var convAmount by rememberSaveable { mutableStateOf("100") }
     var fromCurrency by rememberSaveable { mutableStateOf("USD") }
     var toCurrency by rememberSaveable { mutableStateOf("KZT") }
+    val moneyColors = LocalMoneyColors.current
 
     Scaffold(
+        containerColor = MaterialTheme.colorScheme.background,
         topBar = {
             TopAppBar(
-                title = { Text(stringResource(R.string.rates_title)) },
+                colors = TopAppBarDefaults.topAppBarColors(
+                    containerColor = MaterialTheme.colorScheme.background
+                ),
+                title = {
+                    Text(
+                        text = stringResource(R.string.rates_title),
+                        style = MaterialTheme.typography.titleLarge,
+                        fontWeight = FontWeight.ExtraBold
+                    )
+                },
                 actions = {
-                    IconButton(onClick = onRefresh) {
-                        Icon(Icons.Filled.Refresh, contentDescription = stringResource(R.string.rates_refresh))
+                    Surface(
+                        color = MaterialTheme.colorScheme.primaryContainer,
+                        shape = CircleShape,
+                        modifier = Modifier.padding(end = 12.dp).size(40.dp)
+                    ) {
+                        IconButton(onClick = onRefresh) {
+                            Icon(
+                                imageVector = Icons.Filled.Refresh,
+                                contentDescription = stringResource(R.string.rates_refresh),
+                                tint = MaterialTheme.colorScheme.onPrimaryContainer
+                            )
+                        }
                     }
                 }
             )
@@ -267,11 +301,15 @@ fun RatesScreen(
                     ) {
                         if (uiState.isStale) {
                             item(key = "stale") {
-                                Surface(color = MaterialTheme.colorScheme.errorContainer, shape = MaterialTheme.shapes.medium) {
+                                Surface(
+                                    color = MaterialTheme.colorScheme.errorContainer,
+                                    shape = RoundedCornerShape(16.dp)
+                                ) {
                                     Text(
                                         text = stringResource(R.string.rates_stale),
                                         color = MaterialTheme.colorScheme.onErrorContainer,
                                         style = MaterialTheme.typography.bodySmall,
+                                        fontWeight = FontWeight.Medium,
                                         modifier = Modifier.fillMaxWidth().padding(12.dp)
                                     )
                                 }
@@ -284,35 +322,99 @@ fun RatesScreen(
                                 val parsed = convAmount.toAmountOrNull()
                                 val converted = parsed?.let { CurrencyConverter.convert(it, fromCurrency, toCurrency, ratesMap) }
 
-                                ElevatedCard(Modifier.fillMaxWidth()) {
-                                    Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                                        Text(stringResource(R.string.rates_converter_title), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+                                Card(
+                                    shape = RoundedCornerShape(24.dp),
+                                    colors = CardDefaults.cardColors(containerColor = moneyColors.cardSurface),
+                                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.65f)),
+                                    modifier = Modifier.fillMaxWidth()
+                                ) {
+                                    Column(
+                                        modifier = Modifier.padding(16.dp),
+                                        verticalArrangement = Arrangement.spacedBy(12.dp)
+                                    ) {
+                                        Row(verticalAlignment = Alignment.CenterVertically) {
+                                            Surface(
+                                                color = MaterialTheme.colorScheme.primaryContainer,
+                                                shape = RoundedCornerShape(12.dp),
+                                                modifier = Modifier.size(36.dp)
+                                            ) {
+                                                Box(contentAlignment = Alignment.Center) {
+                                                    Icon(
+                                                        imageVector = Icons.Filled.CurrencyExchange,
+                                                        contentDescription = null,
+                                                        tint = MaterialTheme.colorScheme.primary,
+                                                        modifier = Modifier.size(20.dp)
+                                                    )
+                                                }
+                                            }
+                                            Spacer(Modifier.width(10.dp))
+                                            Text(
+                                                text = stringResource(R.string.rates_converter_title),
+                                                style = MaterialTheme.typography.titleMedium,
+                                                fontWeight = FontWeight.Bold
+                                            )
+                                        }
+
                                         OutlinedTextField(
                                             value = convAmount,
                                             onValueChange = { convAmount = it },
                                             label = { Text(stringResource(R.string.add_amount_label)) },
+                                            shape = RoundedCornerShape(14.dp),
                                             singleLine = true,
                                             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                                             modifier = Modifier.fillMaxWidth()
                                         )
-                                        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                                            CurrencyPicker(fromCurrency, stringResource(R.string.rates_from), { fromCurrency = it }, Modifier.weight(1f))
-                                            IconButton(onClick = {
-                                                val tmp = fromCurrency
-                                                fromCurrency = toCurrency
-                                                toCurrency = tmp
-                                            }) {
-                                                Icon(Icons.Filled.SwapHoriz, contentDescription = null)
-                                            }
-                                            CurrencyPicker(toCurrency, stringResource(R.string.rates_to), { toCurrency = it }, Modifier.weight(1f))
-                                        }
-                                        if (converted != null) {
-                                            Text(
-                                                text = stringResource(R.string.rates_result, converted.formatMoney(toCurrency)),
-                                                style = MaterialTheme.typography.titleMedium,
-                                                fontWeight = FontWeight.Bold,
-                                                color = MaterialTheme.colorScheme.primary
+
+                                        Row(
+                                            modifier = Modifier.fillMaxWidth(),
+                                            verticalAlignment = Alignment.CenterVertically,
+                                            horizontalArrangement = Arrangement.spacedBy(8.dp)
+                                        ) {
+                                            CurrencyPicker(
+                                                selected = fromCurrency,
+                                                label = stringResource(R.string.rates_from),
+                                                onSelect = { fromCurrency = it },
+                                                modifier = Modifier.weight(1f)
                                             )
+                                            Surface(
+                                                color = MaterialTheme.colorScheme.primary,
+                                                shape = CircleShape,
+                                                modifier = Modifier.size(42.dp)
+                                            ) {
+                                                IconButton(onClick = {
+                                                    val tmp = fromCurrency
+                                                    fromCurrency = toCurrency
+                                                    toCurrency = tmp
+                                                }) {
+                                                    Icon(
+                                                        imageVector = Icons.Filled.SwapHoriz,
+                                                        contentDescription = null,
+                                                        tint = Color.White
+                                                    )
+                                                }
+                                            }
+                                            CurrencyPicker(
+                                                selected = toCurrency,
+                                                label = stringResource(R.string.rates_to),
+                                                onSelect = { toCurrency = it },
+                                                modifier = Modifier.weight(1f)
+                                            )
+                                        }
+
+                                        if (converted != null) {
+                                            Surface(
+                                                color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.65f),
+                                                shape = RoundedCornerShape(16.dp),
+                                                modifier = Modifier.fillMaxWidth()
+                                            ) {
+                                                Text(
+                                                    text = stringResource(R.string.rates_result, converted.formatMoney(toCurrency)),
+                                                    fontSize = 18.sp,
+                                                    fontWeight = FontWeight.ExtraBold,
+                                                    color = MaterialTheme.colorScheme.onPrimaryContainer,
+                                                    modifier = Modifier.padding(horizontal = 14.dp, vertical = 12.dp)
+                                                )
+                                            }
                                         }
                                     }
                                 }
@@ -324,6 +426,8 @@ fun RatesScreen(
                                 value = query,
                                 onValueChange = onQueryChange,
                                 label = { Text(stringResource(R.string.rates_search)) },
+                                leadingIcon = { Icon(Icons.Filled.Search, contentDescription = null) },
+                                shape = RoundedCornerShape(16.dp),
                                 singleLine = true,
                                 modifier = Modifier.fillMaxWidth()
                             )
@@ -331,33 +435,46 @@ fun RatesScreen(
 
                         // Негізгі валюталар мен барлық валютаны ауыстыру сүзгісі
                         item(key = "filter") {
-                            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                                FilterChip(
-                                    selected = uiState.selectedFilter == RatesFilter.MAIN,
-                                    onClick = { onFilterChange(RatesFilter.MAIN) },
-                                    label = { Text(stringResource(R.string.rates_filter_main)) }
-                                )
-                                FilterChip(
-                                    selected = uiState.selectedFilter == RatesFilter.ALL,
-                                    onClick = { onFilterChange(RatesFilter.ALL) },
-                                    label = { Text(stringResource(R.string.rates_filter_all)) }
-                                )
-                            }
-                        }
-
-                        if (uiState.updatedAtMillis > 0L) {
-                            item(key = "updated") {
-                                Text(
-                                    text = stringResource(R.string.rates_updated, uiState.updatedAtMillis.toDateTimeText()),
-                                    style = MaterialTheme.typography.bodySmall,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                                )
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.SpaceBetween,
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                    FilterChip(
+                                        selected = uiState.selectedFilter == RatesFilter.MAIN,
+                                        onClick = { onFilterChange(RatesFilter.MAIN) },
+                                        shape = RoundedCornerShape(12.dp),
+                                        label = { Text(stringResource(R.string.rates_filter_main), fontWeight = FontWeight.SemiBold) }
+                                    )
+                                    FilterChip(
+                                        selected = uiState.selectedFilter == RatesFilter.ALL,
+                                        onClick = { onFilterChange(RatesFilter.ALL) },
+                                        shape = RoundedCornerShape(12.dp),
+                                        label = { Text(stringResource(R.string.rates_filter_all), fontWeight = FontWeight.SemiBold) }
+                                    )
+                                }
+                                if (uiState.updatedAtMillis > 0L) {
+                                    Row(verticalAlignment = Alignment.CenterVertically) {
+                                        Icon(
+                                            imageVector = Icons.Filled.Schedule,
+                                            contentDescription = null,
+                                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                                            modifier = Modifier.size(14.dp)
+                                        )
+                                        Spacer(Modifier.width(4.dp))
+                                        Text(
+                                            text = uiState.updatedAtMillis.toDateTimeText(),
+                                            style = MaterialTheme.typography.labelSmall,
+                                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                                        )
+                                    }
+                                }
                             }
                         }
 
                         if (uiState.items.isEmpty()) {
                             item(key = "empty") {
-                                // Бағамдар жүктелген, бірақ іздеу/сүзгі бойынша табылмаған жағдайды бөлек көрсетеміз
                                 val isSearchEmpty = uiState.allRates.isNotEmpty()
                                 EmptyView(
                                     title = stringResource(
@@ -371,15 +488,49 @@ fun RatesScreen(
                             }
                         } else {
                             items(uiState.items, key = { it.code }) { rate ->
-                                Card(Modifier.fillMaxWidth()) {
+                                Card(
+                                    shape = RoundedCornerShape(18.dp),
+                                    colors = CardDefaults.cardColors(containerColor = moneyColors.cardSurface),
+                                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.6f)),
+                                    modifier = Modifier.fillMaxWidth()
+                                ) {
                                     Row(
-                                        modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp),
-                                        horizontalArrangement = Arrangement.SpaceBetween,
+                                        modifier = Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 12.dp),
                                         verticalAlignment = Alignment.CenterVertically
                                     ) {
-                                        Text("1 USD", fontWeight = FontWeight.Medium)
-                                        Spacer(Modifier.width(8.dp))
-                                        Text(rate.perUsd.formatMoney(rate.code), fontWeight = FontWeight.Bold)
+                                        Surface(
+                                            color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.75f),
+                                            shape = CircleShape,
+                                            modifier = Modifier.size(42.dp)
+                                        ) {
+                                            Box(contentAlignment = Alignment.Center) {
+                                                Text(
+                                                    text = rate.code.currencySymbol().take(3),
+                                                    style = MaterialTheme.typography.labelLarge,
+                                                    fontWeight = FontWeight.ExtraBold,
+                                                    color = MaterialTheme.colorScheme.primary
+                                                )
+                                            }
+                                        }
+                                        Spacer(Modifier.width(12.dp))
+                                        Column(Modifier.weight(1f)) {
+                                            Text(
+                                                text = rate.code,
+                                                style = MaterialTheme.typography.titleSmall,
+                                                fontWeight = FontWeight.Bold
+                                            )
+                                            Text(
+                                                text = "1 USD → ${rate.code}",
+                                                style = MaterialTheme.typography.bodySmall,
+                                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                                            )
+                                        }
+                                        Text(
+                                            text = rate.perUsd.formatMoney(rate.code),
+                                            style = MaterialTheme.typography.titleSmall,
+                                            fontWeight = FontWeight.ExtraBold,
+                                            color = MaterialTheme.colorScheme.primary
+                                        )
                                     }
                                 }
                             }

@@ -2,13 +2,18 @@ package kz.mybudget.ui.components
 
 import android.content.res.Configuration
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.AccountBalanceWallet
 import androidx.compose.material.icons.filled.CardGiftcard
@@ -20,6 +25,7 @@ import androidx.compose.material.icons.filled.LocalHospital
 import androidx.compose.material.icons.filled.MoreHoriz
 import androidx.compose.material.icons.filled.Movie
 import androidx.compose.material.icons.filled.Payments
+import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Restaurant
 import androidx.compose.material.icons.filled.School
 import androidx.compose.material.icons.filled.ShoppingBag
@@ -42,17 +48,20 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import kz.mybudget.R
 import kz.mybudget.domain.model.AppError
 import kz.mybudget.domain.model.Category
 import kz.mybudget.domain.model.Currencies
 import kz.mybudget.ui.theme.MyBudgetTheme
+import kz.mybudget.util.currencySymbol
 
 /** 11-дәріс: барлық экранға ортақ Loading / Error / Empty және CurrencyPicker компоненттері. */
 @Composable
@@ -62,11 +71,23 @@ fun LoadingView(modifier: Modifier = Modifier) {
         verticalArrangement = Arrangement.Center,
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
-        CircularProgressIndicator()
-        Spacer(modifier = Modifier.height(12.dp))
+        Surface(
+            color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.55f),
+            shape = CircleShape,
+            modifier = Modifier.size(68.dp)
+        ) {
+            Box(contentAlignment = Alignment.Center) {
+                CircularProgressIndicator(
+                    modifier = Modifier.size(32.dp),
+                    strokeWidth = 3.dp
+                )
+            }
+        }
+        Spacer(modifier = Modifier.height(14.dp))
         Text(
             text = stringResource(R.string.state_loading),
             style = MaterialTheme.typography.bodyMedium,
+            fontWeight = FontWeight.Medium,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
     }
@@ -79,16 +100,36 @@ fun ErrorView(message: String, onRetry: () -> Unit, modifier: Modifier = Modifie
         verticalArrangement = Arrangement.Center,
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
-        Icon(
-            imageVector = Icons.Filled.CloudOff,
-            contentDescription = null,
-            tint = MaterialTheme.colorScheme.error,
-            modifier = Modifier.size(48.dp)
-        )
-        Spacer(modifier = Modifier.height(12.dp))
-        Text(text = message, style = MaterialTheme.typography.bodyLarge, textAlign = TextAlign.Center)
+        Surface(
+            color = MaterialTheme.colorScheme.errorContainer.copy(alpha = 0.7f),
+            shape = CircleShape,
+            modifier = Modifier.size(72.dp)
+        ) {
+            Box(contentAlignment = Alignment.Center) {
+                Icon(
+                    imageVector = Icons.Filled.CloudOff,
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.error,
+                    modifier = Modifier.size(34.dp)
+                )
+            }
+        }
         Spacer(modifier = Modifier.height(16.dp))
-        Button(onClick = onRetry) { Text(stringResource(R.string.state_retry)) }
+        Text(
+            text = message,
+            style = MaterialTheme.typography.bodyLarge,
+            fontWeight = FontWeight.Medium,
+            textAlign = TextAlign.Center
+        )
+        Spacer(modifier = Modifier.height(18.dp))
+        Button(
+            onClick = onRetry,
+            shape = RoundedCornerShape(14.dp)
+        ) {
+            Icon(Icons.Filled.Refresh, contentDescription = null, modifier = Modifier.size(18.dp))
+            Spacer(modifier = Modifier.width(8.dp))
+            Text(stringResource(R.string.state_retry), fontWeight = FontWeight.SemiBold)
+        }
     }
 }
 
@@ -99,16 +140,59 @@ fun EmptyView(title: String, text: String, modifier: Modifier = Modifier) {
         verticalArrangement = Arrangement.Center,
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
-        Icon(
-            imageVector = Icons.Filled.Inbox,
-            contentDescription = null,
-            tint = MaterialTheme.colorScheme.primary,
-            modifier = Modifier.size(44.dp)
+        Surface(
+            color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.6f),
+            shape = CircleShape,
+            modifier = Modifier.size(68.dp)
+        ) {
+            Box(contentAlignment = Alignment.Center) {
+                Icon(
+                    imageVector = Icons.Filled.Inbox,
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.primary,
+                    modifier = Modifier.size(32.dp)
+                )
+            }
+        }
+        Spacer(modifier = Modifier.height(14.dp))
+        Text(
+            text = title,
+            style = MaterialTheme.typography.titleMedium,
+            fontWeight = FontWeight.Bold,
+            textAlign = TextAlign.Center
         )
-        Spacer(modifier = Modifier.height(12.dp))
-        Text(text = title, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold, textAlign = TextAlign.Center)
         Spacer(modifier = Modifier.height(6.dp))
-        Text(text = text, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center)
+        Text(
+            text = text,
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            textAlign = TextAlign.Center
+        )
+    }
+}
+
+/** Санатқа арналған түсті белгіше контейнері. */
+@Composable
+fun CategoryIconBadge(
+    category: Category,
+    modifier: Modifier = Modifier,
+    size: Dp = 44.dp,
+    iconSize: Dp = 22.dp
+) {
+    val accent = category.accentColor()
+    Surface(
+        color = accent.copy(alpha = 0.14f),
+        shape = RoundedCornerShape(14.dp),
+        modifier = modifier.size(size)
+    ) {
+        Box(contentAlignment = Alignment.Center) {
+            Icon(
+                imageVector = category.icon(),
+                contentDescription = null,
+                tint = accent,
+                modifier = Modifier.size(iconSize)
+            )
+        }
     }
 }
 
@@ -132,13 +216,24 @@ fun CurrencyPicker(
             onValueChange = {},
             readOnly = true,
             label = { Text(label) },
+            shape = RoundedCornerShape(14.dp),
             trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = expanded) },
             modifier = Modifier.menuAnchor(MenuAnchorType.PrimaryNotEditable).fillMaxWidth()
         )
         ExposedDropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
             currencies.forEach { code ->
                 DropdownMenuItem(
-                    text = { Text(code) },
+                    text = {
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Text(
+                                text = code.currencySymbol(),
+                                fontWeight = FontWeight.Bold,
+                                color = MaterialTheme.colorScheme.primary,
+                                modifier = Modifier.width(34.dp)
+                            )
+                            Text(code, fontWeight = FontWeight.Medium)
+                        }
+                    },
                     onClick = {
                         onSelect(code)
                         expanded = false
@@ -180,6 +275,22 @@ fun Category.icon(): ImageVector = when (this) {
     Category.SCHOLARSHIP -> Icons.Filled.School
     Category.GIFT -> Icons.Filled.CardGiftcard
     Category.OTHER_INCOME -> Icons.Filled.AccountBalanceWallet
+}
+
+/** Әр санаттың визуалды екпін түсі (тізім мен аналитика үшін). */
+fun Category.accentColor(): Color = when (this) {
+    Category.FOOD -> Color(0xFFEA580C)
+    Category.TRANSPORT -> Color(0xFF0284C7)
+    Category.HOUSING -> Color(0xFF7C3AED)
+    Category.HEALTH -> Color(0xFFE11D48)
+    Category.EDUCATION -> Color(0xFF4F46E5)
+    Category.ENTERTAINMENT -> Color(0xFFD97706)
+    Category.SHOPPING -> Color(0xFFDB2777)
+    Category.OTHER_EXPENSE -> Color(0xFF64748B)
+    Category.SALARY -> Color(0xFF059669)
+    Category.SCHOLARSHIP -> Color(0xFF0D9488)
+    Category.GIFT -> Color(0xFFF59E0B)
+    Category.OTHER_INCOME -> Color(0xFF10B981)
 }
 
 @Composable

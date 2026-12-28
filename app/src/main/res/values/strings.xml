@@ -16,6 +16,9 @@
     <string name="home_income">Кіріс</string>
     <string name="home_expense">Шығыс</string>
     <string name="home_operations">Операциялар</string>
+    <string name="home_filter_all">Барлығы</string>
+    <string name="home_spent_ratio">Шығыс үлесі: %1$d%%</string>
+    <string name="home_saved_ratio">Жинақ: %1$d%%</string>
     <string name="home_empty_title">Операциялар әлі жоқ</string>
     <string name="home_empty_text">Алғашқы кіріс не шығысты қосу үшін «+» батырмасын басыңыз</string>
     <string name="home_skipped_warning">Бағамы жоқ %1$d операция балансқа кірмеді</string>
@@ -23,6 +26,7 @@
     <string name="home_undo">Қайтару</string>
     <string name="home_delete_desc">Операцияны өшіру</string>
     <string name="add_transaction">Операция қосу</string>
+    <string name="home_add_short">Қосу</string>
     <string name="edit_transaction">Операцияны өзгерту</string>
     <string name="add_amount_label">Сома</string>
     <string name="add_amount_hint">Мысалы: 15000</string>
@@ -60,6 +64,9 @@
     <string name="analytics_all">Барлық уақыт</string>
     <string name="analytics_balance">Қалдық</string>
     <string name="analytics_by_category">Санат бойынша шығыстар</string>
+    <string name="analytics_chart_title">Шығыс графигі</string>
+    <string name="analytics_chart_hint">Санатты басып толық соманы көріңіз</string>
+    <string name="analytics_distribution">Шығыстар үлесі</string>
     <string name="analytics_no_expenses">Таңдалған кезеңде шығыс жоқ</string>
     <string name="analytics_empty_title">Аналитика үшін дерек жоқ</string>
     <string name="analytics_empty_text">Басты беттен операция қосыңыз</string>
@@ -88,5 +95,7 @@
     <string name="profile_name">Пайдаланушы аты</string>
     <string name="profile_main_currency">Негізгі валюта</string>
     <string name="profile_saved">Сақталды</string>
+    <string name="profile_default_user">Пайдаланушы</string>
+    <string name="profile_offline_title">Offline-first сақтау</string>
     <string name="profile_offline_note">Барлық операция мен бағам Room дерекқорында сақталады (Offline-first).</string>
 </resources>
