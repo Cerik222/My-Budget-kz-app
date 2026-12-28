@@ -52,8 +52,17 @@ private val LightColors = lightColorScheme(
     surfaceVariant = Color(0xFFE7EFEC),
     onSurface = Color(0xFF101B18),
     onSurfaceVariant = Color(0xFF5A6B66),
+    surfaceTint = Teal700,
+    surfaceContainerLowest = Color.White,
+    surfaceContainerLow = Color(0xFFF0F5F3),
+    surfaceContainer = Color(0xFFEAF1EE),
+    surfaceContainerHigh = Color(0xFFE4EDE9),
+    surfaceContainerHighest = Color(0xFFDEE8E4),
     outline = Color(0xFFB8C7C2),
-    outlineVariant = Color(0xFFDCE5E2)
+    outlineVariant = Color(0xFFDCE5E2),
+    inverseSurface = Color(0xFF2B3230),
+    inverseOnSurface = Color(0xFFECF2EF),
+    inversePrimary = Teal200
 )
 
 private val DarkColors = darkColorScheme(
@@ -69,8 +78,17 @@ private val DarkColors = darkColorScheme(
     surfaceVariant = Color(0xFF1D2C28),
     onSurface = Color(0xFFE6F0ED),
     onSurfaceVariant = Color(0xFF9EB3AC),
+    surfaceTint = Teal200,
+    surfaceContainerLowest = Color(0xFF0B0F0E),
+    surfaceContainerLow = Color(0xFF15201D),
+    surfaceContainer = Color(0xFF192622),
+    surfaceContainerHigh = Color(0xFF21302C),
+    surfaceContainerHighest = Color(0xFF2A3B36),
     outline = Color(0xFF394D46),
-    outlineVariant = Color(0xFF23352F)
+    outlineVariant = Color(0xFF23352F),
+    inverseSurface = Color(0xFFE2EAE7),
+    inverseOnSurface = Color(0xFF2B3230),
+    inversePrimary = Teal700
 )
 
 /** Кіріс/шығыс және финтех градиентіне арналған қосымша түстер. */

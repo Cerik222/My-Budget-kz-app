@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Қараңғы режимде қолданба ашылғанда ақ экран жарқ етпеуі үшін -->
+    <style name="Theme.MyBudgetKz" parent="android:Theme.Material.NoActionBar" />
+</resources>

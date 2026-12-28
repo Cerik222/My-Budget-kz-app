@@ -76,6 +76,7 @@ import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asSharedFlow
+import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
@@ -171,9 +172,10 @@ fun HomeRoute(
     val undoLabel = stringResource(R.string.home_undo)
 
     LaunchedEffect(viewModel) {
-        viewModel.events.collect { event ->
+        // Жаңа өшіру болса, ескі хабарлама кезек күтпей бірден ауысады
+        viewModel.events.collectLatest { event ->
             if (event is HomeEvent.ShowUndoDelete) {
-                val res = snackbarHostState.showSnackbar(deletedMsg, undoLabel, duration = SnackbarDuration.Short)
+                val res = snackbarHostState.showSnackbar(deletedMsg, undoLabel, duration = SnackbarDuration.Long)
                 if (res == SnackbarResult.ActionPerformed) viewModel.restoreTransaction(event.deleted)
             }
         }
@@ -613,14 +615,14 @@ private fun HeroBalanceCard(
                 ) {
                     HeroStatTile(
                         label = stringResource(R.string.home_income),
-                        value = "+${income.formatMoney(currency)}",
+                        value = income.formatSignedMoney(TransactionType.INCOME, currency),
                         icon = Icons.Filled.ArrowDownward,
                         iconTint = Color(0xFF6EE7B7),
                         modifier = Modifier.weight(1f)
                     )
                     HeroStatTile(
                         label = stringResource(R.string.home_expense),
-                        value = "-${expense.formatMoney(currency)}",
+                        value = expense.formatSignedMoney(TransactionType.EXPENSE, currency),
                         icon = Icons.Filled.ArrowUpward,
                         iconTint = Color(0xFFFCA5A5),
                         modifier = Modifier.weight(1f)

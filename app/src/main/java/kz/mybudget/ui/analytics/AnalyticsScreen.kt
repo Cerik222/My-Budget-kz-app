@@ -282,6 +282,26 @@ fun AnalyticsScreen(
                             }
                         }
 
+                        // Бағамы жоқ операциялар есепке кірмесе пайдаланушыға хабарлау
+                        if (uiState.summary.skippedCount > 0) {
+                            item(key = "skipped") {
+                                Card(
+                                    shape = RoundedCornerShape(16.dp),
+                                    colors = CardDefaults.cardColors(
+                                        containerColor = MaterialTheme.colorScheme.secondaryContainer
+                                    ),
+                                    modifier = Modifier.fillMaxWidth()
+                                ) {
+                                    Text(
+                                        text = stringResource(R.string.analytics_skipped_warning, uiState.summary.skippedCount),
+                                        style = MaterialTheme.typography.bodySmall,
+                                        color = MaterialTheme.colorScheme.onSecondaryContainer,
+                                        modifier = Modifier.padding(12.dp)
+                                    )
+                                }
+                            }
+                        }
+
                         // Vico стиліндегі интерактивті баған графигі (таза Compose + Material 3, Canvas-сыз)
                         if (uiState.summary.categories.isNotEmpty()) {
                             item(key = "column_chart") {

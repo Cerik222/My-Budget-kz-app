@@ -2,6 +2,7 @@ package kz.mybudget.ui.rates
 
 import android.content.res.Configuration
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -51,9 +52,11 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -93,6 +96,8 @@ import kz.mybudget.util.currencySymbol
 import kz.mybudget.util.formatMoney
 import kz.mybudget.util.toAmountOrNull
 import kz.mybudget.util.toDateTimeText
+
+private const val RATES_SOURCE_URL = "https://www.exchangerate-api.com"
 
 /** Валюталар тізімін сүзу режимі: тек негізгі валюталар немесе барлығы. */
 enum class RatesFilter {
@@ -285,7 +290,12 @@ fun RatesScreen(
         when (uiState) {
             RatesUiState.Loading -> LoadingView(Modifier.padding(padding))
             is RatesUiState.Error -> ErrorView(
-                message = uiState.error.message(),
+                // Кэш бос кезде "сақталған деректер көрсетілуде" деген мәтін дұрыс емес
+                message = if (uiState.error == AppError.NO_INTERNET) {
+                    stringResource(R.string.err_no_internet_empty)
+                } else {
+                    uiState.error.message()
+                },
                 onRetry = onRefresh,
                 modifier = Modifier.padding(padding)
             )
@@ -470,6 +480,20 @@ fun RatesScreen(
                                         )
                                     }
                                 }
+                            }
+                        }
+
+                        // API шарты: тегін бағамды көрсеткен жерде дереккөзге сілтеме міндетті
+                        if (uiState.allRates.isNotEmpty()) {
+                            item(key = "source") {
+                                val uriHandler = LocalUriHandler.current
+                                Text(
+                                    text = stringResource(R.string.rates_source),
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.primary,
+                                    textDecoration = TextDecoration.Underline,
+                                    modifier = Modifier.clickable { uriHandler.openUri(RATES_SOURCE_URL) }
+                                )
                             }
                         }
 
