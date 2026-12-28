@@ -123,6 +123,10 @@ class DomainAndUtilsTest {
     fun extensions_parseAndFormatProperly() {
         assertEquals(1000.5, "1 000,50".toAmountOrNull()!!, 0.0001)
         assertNull("abc".toAmountOrNull())
+        assertNull("5d".toAmountOrNull())
+        assertNull("1e5".toAmountOrNull())
+        assertEquals(0.5, ".5".toAmountOrNull()!!, 0.0001)
+        assertEquals("0 ₸", (-0.001).formatMoney("KZT"))
         assertEquals("15 000 ₸", 15000.0.formatMoney("KZT"))
         assertEquals("-3 200 ₸", 3200.0.formatSignedMoney(TransactionType.EXPENSE, "KZT"))
         assertEquals("25.12.2026", 1798156800000L.toDateText(ZoneOffset.UTC))

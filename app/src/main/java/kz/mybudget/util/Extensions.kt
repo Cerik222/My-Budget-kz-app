@@ -12,6 +12,7 @@ import kotlin.math.abs
 
 private val dateFormatter: DateTimeFormatter = DateTimeFormatter.ofPattern("dd.MM.yyyy")
 private val dateTimeFormatter: DateTimeFormatter = DateTimeFormatter.ofPattern("dd.MM.yyyy HH:mm")
+private val amountPattern = Regex("[+-]?(\\d+\\.?\\d*|\\.\\d+)")
 private val moneySymbols = DecimalFormatSymbols(Locale.US).apply {
     groupingSeparator = ' '
     decimalSeparator = '.'
@@ -20,6 +21,8 @@ private val moneySymbols = DecimalFormatSymbols(Locale.US).apply {
 /** 2-дәріс: кеңейту функциялары (extension functions). */
 fun String.toAmountOrNull(): Double? {
     val clean = replace(" ", "").replace("\u00A0", "").replace(',', '.').trim()
+    // toDoubleOrNull() "5d" мен "1e5"-ті де сан деп қабылдайды, сондықтан пішімін алдын ала тексереміз
+    if (!amountPattern.matches(clean)) return null
     val value = clean.toDoubleOrNull() ?: return null
     return if (value.isFinite()) value else null
 }
@@ -34,13 +37,19 @@ fun String.currencySymbol(): String = when (trim().uppercase(Locale.US)) {
 }
 
 fun Double.formatMoney(currency: String): String {
-    val isWhole = abs(this - this.toLong()) < 0.005
+    // Валюта айырбастаудан қалған -0.001 сияқты қалдық "-0 ₸" болып көрінбеуі керек
+    val value = if (abs(this) < 0.005) 0.0 else this
+    val isWhole = abs(value - value.toLong()) < 0.005
     val pattern = if (isWhole) "#,##0" else "#,##0.00"
-    return "${DecimalFormat(pattern, moneySymbols).format(this)} ${currency.currencySymbol()}"
+    return "${DecimalFormat(pattern, moneySymbols).format(value)} ${currency.currencySymbol()}"
 }
 
 fun Double.formatSignedMoney(type: TransactionType, currency: String): String {
-    val sign = if (type == TransactionType.INCOME) "+" else "-"
+    val sign = when {
+        abs(this) < 0.005 -> ""
+        type == TransactionType.INCOME -> "+"
+        else -> "-"
+    }
     return "$sign${abs(this).formatMoney(currency)}"
 }
 

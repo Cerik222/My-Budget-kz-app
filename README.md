@@ -83,10 +83,11 @@ app/src/main/java/kz/mybudget/
   - `NetworkAndRetryTest` — 13 тест (Retrofit/OkHttp баптауы, DTO парсинг, `HttpException`, `SocketTimeoutException`, `IOException`, `Retry`, `CancellationException` және `RatesSyncWorker` саясаты)
   - `DomainAndUtilsTest` — 7 тест (`CurrencyConverter`, `Analytics` + `groupingBy`, қаржылық кеңестер, мапперлер, `Extensions`)
   - `ViewModelsTest` — 10 тест (`HomeViewModel`, `AddTransactionViewModel` қосу/өңдеу/валидация, `AnalyticsViewModel`, `RatesViewModel` сүзгі + `debounce`, `ProfileViewModel` `SharedFlow` — Fake репозиторийлермен)
-- **Қорғау материалдары:** [docs/MyBudgetKz_Full_Report.pdf](docs/MyBudgetKz_Full_Report.pdf) · [docs/MyBudgetKz_Presentation.pdf](docs/MyBudgetKz_Presentation.pdf) · [docs/TEST_CHECKLIST.md](docs/TEST_CHECKLIST.md) · [docs/DEFENSE_20_QA.md](docs/DEFENSE_20_QA.md)
+- **LeakCanary 2.14 (28.12.2026, Android 14 эмуляторы):** 0 application leak, 0 library leak: [скриншот](docs/screenshots/28_leakcanary.png)
+- **Қорғау материалдары:** [docs/MyBudgetKz_Qorgau_Otchet.pdf](docs/MyBudgetKz_Qorgau_Otchet.pdf) · [docs/MyBudgetKz_Full_Report.pdf](docs/MyBudgetKz_Full_Report.pdf) · [docs/MyBudgetKz_Presentation.pdf](docs/MyBudgetKz_Presentation.pdf) · [docs/TEST_CHECKLIST.md](docs/TEST_CHECKLIST.md) · [docs/DEFENSE_20_QA.md](docs/DEFENSE_20_QA.md)
 - **R8 релиз оңтайландыруы:**
   - Debug APK: **17.91 МБ**
-  - Release APK (R8 `isMinifyEnabled = true`, `isShrinkResources = true`): **1.54 МБ**
+  - Release APK (R8 `isMinifyEnabled = true`, `isShrinkResources = true`): **1.56 МБ**
 
 ---
 
@@ -100,7 +101,7 @@ app/src/main/java/kz/mybudget/
 3. Эмуляторды немесе Android құрылғыны таңдап **▶ Run** басыңыз.
 4. Командалық жолдан тексеру:
    ```bash
-   ./gradlew testDebugUnitTest      # Барлық 22 JUnit тестін іске қосу
+   ./gradlew testDebugUnitTest      # Барлық 30 JUnit тестін іске қосу
    ./gradlew assembleDebug          # Debug APK жинау
    ./gradlew assembleRelease        # R8 Release APK жинау
    ```
