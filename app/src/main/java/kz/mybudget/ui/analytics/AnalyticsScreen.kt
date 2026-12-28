@@ -33,6 +33,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -167,22 +168,30 @@ fun AnalyticsScreen(
                     ) {
                         item(key = "summary") {
                             ElevatedCard(Modifier.fillMaxWidth()) {
-                                Row(
+                                // Әр сома өз жолында: тар экранда да толық көрінеді
+                                Column(
                                     modifier = Modifier.fillMaxWidth().padding(16.dp),
-                                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                                    verticalArrangement = Arrangement.spacedBy(8.dp)
                                 ) {
-                                    Column(Modifier.weight(1f)) {
-                                        Text(stringResource(R.string.home_income), style = MaterialTheme.typography.labelMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                                        Text(uiState.summary.income.formatMoney(uiState.mainCurrency), color = moneyColors.income, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                                    }
-                                    Column(Modifier.weight(1f)) {
-                                        Text(stringResource(R.string.home_expense), style = MaterialTheme.typography.labelMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                                        Text(uiState.summary.expense.formatMoney(uiState.mainCurrency), color = moneyColors.expense, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                                    }
-                                    Column(Modifier.weight(1f)) {
-                                        Text(stringResource(R.string.analytics_balance), style = MaterialTheme.typography.labelMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                                        Text(uiState.summary.balance.formatMoney(uiState.mainCurrency), fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                                    }
+                                    SummaryRow(stringResource(R.string.home_income), uiState.summary.income.formatMoney(uiState.mainCurrency), moneyColors.income)
+                                    SummaryRow(stringResource(R.string.home_expense), uiState.summary.expense.formatMoney(uiState.mainCurrency), moneyColors.expense)
+                                    SummaryRow(stringResource(R.string.analytics_balance), uiState.summary.balance.formatMoney(uiState.mainCurrency))
+                                }
+                            }
+                        }
+
+                        // Бағамы жоқ операциялар сомаға кірмейді, оны пайдаланушыға ашық айтамыз
+                        if (uiState.summary.skippedCount > 0) {
+                            item(key = "skipped") {
+                                Card(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.secondaryContainer)
+                                ) {
+                                    Text(
+                                        text = stringResource(R.string.analytics_skipped_warning, uiState.summary.skippedCount),
+                                        style = MaterialTheme.typography.bodySmall,
+                                        modifier = Modifier.padding(12.dp)
+                                    )
                                 }
                             }
                         }
@@ -247,6 +256,14 @@ fun AnalyticsScreen(
                 }
             }
         }
+    }
+}
+
+@Composable
+private fun SummaryRow(label: String, value: String, valueColor: Color = Color.Unspecified) {
+    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+        Text(label, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
+        Text(value, color = valueColor, fontWeight = FontWeight.Bold)
     }
 }
 

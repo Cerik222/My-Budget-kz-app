@@ -54,6 +54,7 @@ import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asSharedFlow
+import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
@@ -143,9 +144,10 @@ fun HomeRoute(
     val undoLabel = stringResource(R.string.home_undo)
 
     LaunchedEffect(viewModel) {
-        viewModel.events.collect { event ->
+        // Жаңа өшіру болса, ескі хабарлама кезек күтпей бірден ауысады
+        viewModel.events.collectLatest { event ->
             if (event is HomeEvent.ShowUndoDelete) {
-                val res = snackbarHostState.showSnackbar(deletedMsg, undoLabel, duration = SnackbarDuration.Short)
+                val res = snackbarHostState.showSnackbar(deletedMsg, undoLabel, duration = SnackbarDuration.Long)
                 if (res == SnackbarResult.ActionPerformed) viewModel.restoreTransaction(event.deleted)
             }
         }
@@ -199,7 +201,7 @@ fun HomeScreen(
                                     Column(Modifier.weight(1f)) {
                                         Text(stringResource(R.string.home_income), style = MaterialTheme.typography.labelMedium)
                                         Text(
-                                            "+${uiState.income.formatMoney(uiState.mainCurrency)}",
+                                            uiState.income.formatSignedMoney(TransactionType.INCOME, uiState.mainCurrency),
                                             color = moneyColors.income,
                                             fontWeight = FontWeight.SemiBold,
                                             maxLines = 1,
@@ -209,7 +211,7 @@ fun HomeScreen(
                                     Column(Modifier.weight(1f), horizontalAlignment = Alignment.End) {
                                         Text(stringResource(R.string.home_expense), style = MaterialTheme.typography.labelMedium)
                                         Text(
-                                            "-${uiState.expense.formatMoney(uiState.mainCurrency)}",
+                                            uiState.expense.formatSignedMoney(TransactionType.EXPENSE, uiState.mainCurrency),
                                             color = moneyColors.expense,
                                             fontWeight = FontWeight.SemiBold,
                                             maxLines = 1,

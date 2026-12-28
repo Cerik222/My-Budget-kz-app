@@ -46,7 +46,19 @@ private val LightColors = lightColorScheme(
     surface = Color(0xFFF7F9F8),
     surfaceVariant = Color(0xFFE3EBE8),
     onSurface = Color(0xFF171D1B),
-    onSurfaceVariant = Color(0xFF434E4B)
+    onSurfaceVariant = Color(0xFF434E4B),
+    // Карточка мен төменгі мәзір осы түстерді алады. Берілмесе, Material 3 әдепкі күлгін реңін қояды.
+    surfaceTint = Teal700,
+    surfaceContainerLowest = Color.White,
+    surfaceContainerLow = Color(0xFFF0F5F3),
+    surfaceContainer = Color(0xFFEAF1EE),
+    surfaceContainerHigh = Color(0xFFE4EDE9),
+    surfaceContainerHighest = Color(0xFFDEE8E4),
+    outline = Color(0xFF6F7B77),
+    outlineVariant = Color(0xFFBFCAC6),
+    inverseSurface = Color(0xFF2B3230),
+    inverseOnSurface = Color(0xFFECF2EF),
+    inversePrimary = Teal200
 )
 
 private val DarkColors = darkColorScheme(
@@ -61,7 +73,18 @@ private val DarkColors = darkColorScheme(
     surface = Color(0xFF101413),
     surfaceVariant = Color(0xFF222B28),
     onSurface = Color(0xFFE2EAE7),
-    onSurfaceVariant = Color(0xFFB5C4BF)
+    onSurfaceVariant = Color(0xFFB5C4BF),
+    surfaceTint = Teal200,
+    surfaceContainerLowest = Color(0xFF0B0F0E),
+    surfaceContainerLow = Color(0xFF181D1C),
+    surfaceContainer = Color(0xFF1C2220),
+    surfaceContainerHigh = Color(0xFF262D2A),
+    surfaceContainerHighest = Color(0xFF313835),
+    outline = Color(0xFF89938F),
+    outlineVariant = Color(0xFF3F4946),
+    inverseSurface = Color(0xFFE2EAE7),
+    inverseOnSurface = Color(0xFF2B3230),
+    inversePrimary = Teal700
 )
 
 @Immutable
