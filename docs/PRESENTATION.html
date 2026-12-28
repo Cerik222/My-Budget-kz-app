@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+<meta charset="UTF-8">
+<title>My Budget kz — Қорғау презентациясы (9 слайд)</title>
+<style>
+  @page { size: 297mm 167mm; margin: 0; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: "Segoe UI", Arial, sans-serif; color: #16211f; background: #fff; }
+  .slide {
+    width: 297mm; height: 167mm; padding: 14mm 18mm;
+    page-break-after: always; position: relative;
+    display: flex; flex-direction: column; justify-content: space-between;
+    background: linear-gradient(135deg, #f8fbfa 0%, #edf6f4 100%);
+  }
+  .slide:last-child { page-break-after: auto; }
+  .slide.cover {
+    background: linear-gradient(135deg, #0b4f45 0%, #0F7B6C 60%, #159482 100%);
+    color: #ffffff; justify-content: center;
+  }
+  .slide.cover h1 { font-size: 40pt; margin: 0 0 12px; color: #fff; }
+  .slide.cover .sub { font-size: 17pt; color: #d5f3ed; margin-bottom: 24px; max-width: 82%; }
+  .slide.cover .pills { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 28px; }
+  .slide.cover .pill { background: rgba(255,255,255,0.16); border: 1px solid rgba(255,255,255,0.35); padding: 6px 14px; border-radius: 20px; font-size: 11pt; }
+  .slide.cover .team-line { font-size: 12.5pt; color: #e9faf6; line-height: 1.6; }
+
+  .hdr { display: flex; justify-content: space-between; align-items: baseline; border-bottom: 2.5px solid #0F7B6C; padding-bottom: 6px; margin-bottom: 10px; }
+  .hdr h2 { margin: 0; color: #0F7B6C; font-size: 22pt; }
+  .hdr .speaker { background: #e1f2ee; color: #0b4f45; padding: 3px 12px; border-radius: 14px; font-size: 10pt; font-weight: 600; }
+  .content { flex: 1; display: flex; flex-direction: column; justify-content: center; }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; align-items: stretch; }
+  .grid3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 14px; align-items: stretch; }
+  .card { background: #ffffff; border: 1px solid #d2e4e0; border-radius: 10px; padding: 14px 16px; box-shadow: 0 2px 6px rgba(15,123,108,0.06); }
+  .card h3 { margin: 0 0 8px; color: #0b4f45; font-size: 13.5pt; }
+  .card p, .card li { font-size: 11.2pt; line-height: 1.45; margin: 4px 0; }
+  .card ul { margin: 4px 0; padding-left: 18px; }
+  code { background: #e8f3f0; padding: 1px 5px; border-radius: 4px; font-family: Consolas, monospace; font-size: 10pt; color: #0b4f45; }
+
+  .metric-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-bottom: 14px; }
+  .metric { background: #0F7B6C; color: #fff; border-radius: 10px; padding: 14px; text-align: center; }
+  .metric .big { font-size: 26pt; font-weight: 700; line-height: 1.1; }
+  .metric .lbl { font-size: 10pt; color: #d4f3ec; margin-top: 4px; }
+
+  .shots3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; align-items: start; }
+  .shots2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 22px; align-items: start; max-width: 72%; margin: 0 auto; }
+  .shot-card { background: #fff; border: 1px solid #d2e4e0; border-radius: 10px; padding: 8px; text-align: center; }
+  .shot-card img { height: 98mm; width: auto; max-width: 100%; border-radius: 6px; border: 1px solid #e2ebe9; }
+  .shot-card .cap { font-size: 10pt; font-weight: 600; color: #0b4f45; margin-top: 5px; }
+
+  .flow { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 12px 0; }
+  .flow-box { flex: 1; background: #fff; border: 2px solid #0F7B6C; border-radius: 10px; padding: 12px; text-align: center; }
+  .flow-box strong { display: block; color: #0b4f45; font-size: 12pt; margin-bottom: 4px; }
+  .flow-box span { font-size: 9.8pt; color: #364945; }
+  .arrow { font-size: 20pt; color: #0F7B6C; font-weight: bold; }
+
+  table { width: 100%; border-collapse: collapse; background: #fff; border-radius: 8px; overflow: hidden; font-size: 10.5pt; }
+  th, td { border: 1px solid #cfe0dc; padding: 8px 10px; text-align: left; }
+  th { background: #0F7B6C; color: #fff; }
+  .ftr { display: flex; justify-content: space-between; font-size: 9pt; color: #546b66; border-top: 1px solid #d5e4e0; padding-top: 5px; margin-top: 8px; }
+</style>
+</head>
+<body>
+
+<!-- SLIDE 1: COVER -->
+<section class="slide cover">
+  <h1>My Budget kz</h1>
+  <div class="sub">Мультивалютты жеке қаржы есебіне арналған Offline-first Android қолданбасы</div>
+  <div class="pills">
+    <span class="pill">Kotlin + Jetpack Compose</span>
+    <span class="pill">Room v2 + Migration</span>
+    <span class="pill">Retrofit (open.er-api.com)</span>
+    <span class="pill">WorkManager + R8</span>
+    <span class="pill">30 / 30 JUnit тест</span>
+  </div>
+  <div class="team-line">
+    <strong>Команда (Топ 2, Тақырып №1):</strong> Бақытбек (<code>Cerik222</code>) · Нұрасыл (<code>tiderk2-source</code>) · Нұрдаулет (<code>Nurdau2499</code>)<br>
+    <strong>GitHub:</strong> https://github.com/Cerik222/My-Budget-kz-app &nbsp;|&nbsp; <strong>Қорғау:</strong> 29 желтоқсан 2026
+  </div>
+</section>
+
+<!-- SLIDE 2: PROBLEM & SOLUTION -->
+<section class="slide">
+  <div class="hdr"><h2>1. Мәселе және шешім</h2><span class="speaker">Спикер: Бақытбек (45 сек)</span></div>
+  <div class="content">
+    <div class="grid2">
+      <div class="card">
+        <h3>Мәселе</h3>
+        <ul>
+          <li>Күнделікті кірістер мен шығыстар түрлі валютада (KZT, USD, EUR, RUB) болады — қолмен есептеу қиын.</li>
+          <li>Көп қолданба интернет жоқ кезде ашылмай қалады немесе деректі жоғалтады.</li>
+          <li>Қай санатқа ең көп ақша кетіп жатқанын жылдам көру мүмкіндігі жетіспейді.</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3>Біздің шешім — My Budget kz</h3>
+        <ul>
+          <li><strong>Offline-first:</strong> барлық операция мен валюта бағамы <code>Room</code> дерекқорында сақталады — интернетсіз де толық жұмыс істейді.</li>
+          <li><strong>Автоматты конвертация:</strong> <code>open.er-api.com</code> API арқылы нақты бағамдарды жүктеп, жалпы балансты теңгеде (не таңдалған валютада) есептейді.</li>
+          <li><strong>Аналитика + кеңестер:</strong> <code>groupingBy</code> арқылы санат үлестері мен жинақ пайызын шығарады.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+  <div class="ftr"><span>My Budget kz · Android (Kotlin)</span><span>Слайд 2 / 9</span></div>
+</section>
+
+<!-- SLIDE 3: ARCHITECTURE & LECTURE STACK -->
+<section class="slide">
+  <div class="hdr"><h2>2. Архитектура (MVVM + Offline-first) және стек</h2><span class="speaker">Спикер: Бақытбек (1 мин)</span></div>
+  <div class="content">
+    <div class="flow">
+      <div class="flow-box"><strong>UI (Compose + M3)</strong><span>5 экран · State Hoisting<br>collectAsStateWithLifecycle</span></div>
+      <div class="arrow">→</div>
+      <div class="flow-box"><strong>ViewModel</strong><span>StateFlow (UiState)<br>SharedFlow (Snackbar)<br>combine + stateIn</span></div>
+      <div class="arrow">→</div>
+      <div class="flow-box"><strong>Repository + DI</strong><span>AppContainer (қолмен DI)<br>Offline-first келісімі</span></div>
+      <div class="arrow">→</div>
+      <div class="flow-box"><strong>Room + Retrofit</strong><span>Single Source of Truth<br>Room v2 (MIGRATION_1_2)<br>OkHttp + WorkManager</span></div>
+    </div>
+    <div class="grid3" style="margin-top:10px;">
+      <div class="card"><h3>2–4 дәріс</h3><p>Null safety, <code>Extensions</code>, <code>sealed/enum/data class</code>, <code>groupingBy().fold()</code>, мапперлер.</p></div>
+      <div class="card"><h3>8–13 дәріс</h3><p><code>WorkManager</code>, Coroutines, <code>retryWithBackoff</code>, <code>Flow/debounce</code>, OkHttp/Retrofit, Room + <code>Migration(1,2)</code>.</p></div>
+      <div class="card"><h3>14–15 дәріс</h3><p><code>StrictMode</code> (debug), <code>LeakCanary 2.14</code>, MVVM + <code>AppContainer</code>, <code>runTest</code>, R8 (<code>isMinifyEnabled</code>).</p></div>
+    </div>
+  </div>
+  <div class="ftr"><span>Тек 2–15 дәріс стегі (Hilt/Koin/RxJava/Canvas жоқ)</span><span>Слайд 3 / 9</span></div>
+</section>
+
+<!-- SLIDE 4: LIVE SCREENSHOTS 1-3 -->
+<section class="slide">
+  <div class="hdr"><h2>3. Негізгі экрандар (эмулятордағы нақты жұмысы)</h2><span class="speaker">Спикер: Бақытбек / Нұрдаулет (1 мин)</span></div>
+  <div class="content">
+    <div class="shots3">
+      <div class="shot-card">
+        <img src="screenshots/screen_1_home.png" alt="Басты экран">
+        <div class="cap">Басты экран: баланс 190 000 ₸, Edit & Undo</div>
+      </div>
+      <div class="shot-card">
+        <img src="screenshots/screen_2_add.png" alt="Операция қосу">
+        <div class="cap">Қосу / Өзгерту: валидация, валюта, санат</div>
+      </div>
+      <div class="shot-card">
+        <img src="screenshots/screen_3_analytics.png" alt="Аналитика">
+        <div class="cap">Аналитика: groupingBy (75%/25%) + кеңестер</div>
+      </div>
+    </div>
+  </div>
+  <div class="ftr"><span>My Budget kz · Нақты скриншоттар</span><span>Слайд 4 / 9</span></div>
+</section>
+
+<!-- SLIDE 5: LIVE SCREENSHOTS 4-5 -->
+<section class="slide">
+  <div class="hdr"><h2>4. Валюта бағамдары, конвертер және профиль</h2><span class="speaker">Спикер: Нұрасыл (1 мин)</span></div>
+  <div class="content">
+    <div class="shots2">
+      <div class="shot-card">
+        <img src="screenshots/screen_4_rates.png" alt="Валюта бағамы">
+        <div class="cap">Бағам + Конвертер: нақты API (100 USD = 45 874.17 ₸)</div>
+      </div>
+      <div class="shot-card">
+        <img src="screenshots/screen_5_profile.png" alt="Профиль">
+        <div class="cap">Профиль: аты, негізгі валюта, SharedFlow Snackbar</div>
+      </div>
+    </div>
+  </div>
+  <div class="ftr"><span>OkHttp 10с + Retrofit + debounce(300) + FilterChip</span><span>Слайд 5 / 9</span></div>
+</section>
+
+<!-- SLIDE 6: OFFLINE-FIRST & ERROR HANDLING -->
+<section class="slide">
+  <div class="hdr"><h2>5. Offline-first, қате өңдеу және WorkManager</h2><span class="speaker">Спикер: Нұрасыл (1 мин)</span></div>
+  <div class="content">
+    <div class="grid2">
+      <div class="card">
+        <h3>Single Source of Truth (13-дәріс)</h3>
+        <ul>
+          <li><code>HomeViewModel</code>, <code>AnalyticsViewModel</code> және <code>RatesViewModel</code> деректерді ТЕК <code>Room</code> (<code>Flow</code>) арқылы оқиды.</li>
+          <li><code>NetworkRatesRepository.refresh()</code> серверден алып <code>RateDao.upsertAll()</code> арқылы сақтайды.</li>
+          <li>Интернет өшкенде қолданба <strong>құламайды</strong> — кэштегі деректі және «Қайталау» батырмасын көрсетеді.</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3>Қателер мен фондық жұмыс (8, 10-дәріс)</h3>
+        <ul>
+          <li><code>retryWithBackoff</code> — тек <code>IOException</code> кезінде 3 рет қайталайды; <code>CancellationException</code> ешқашан жұтылмайды.</li>
+          <li>Бөлек <code>AppError</code>: <code>NO_INTERNET</code>, <code>TIMEOUT</code> (<code>SocketTimeoutException</code> / <code>withTimeoutOrNull</code>), <code>SERVER</code> (HTTP 4xx/5xx қайталаусыз), <code>EMPTY_RESPONSE</code>.</li>
+          <li><code>RatesSyncWorker</code>: 12 сағат сайын, <code>NetworkType.CONNECTED</code>, <code>BackoffPolicy.EXPONENTIAL</code>, <code>KEEP</code>.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+  <div class="ftr"><span>25 балл: тұрақтылық, офлайн кэш және қателерді дұрыс өңдеу</span><span>Слайд 6 / 9</span></div>
+</section>
+
+<!-- SLIDE 7: TESTING, QUALITY & R8 -->
+<section class="slide">
+  <div class="hdr"><h2>6. Тестілеу, сапа және R8 релиз нәтижелері</h2><span class="speaker">Спикер: Нұрдаулет (1 мин)</span></div>
+  <div class="content">
+    <div class="metric-row">
+      <div class="metric"><div class="big">30 / 30</div><div class="lbl">JUnit тест сәтті (0 қате)</div></div>
+      <div class="metric"><div class="big">1.54 МБ</div><div class="lbl">Release APK (R8)</div></div>
+      <div class="metric"><div class="big">−91.4%</div><div class="lbl">Debug (17.95 МБ) салыстырғанда</div></div>
+      <div class="metric"><div class="big">0</div><div class="lbl">Компилятор ескертулері</div></div>
+    </div>
+    <div class="grid2">
+      <div class="card">
+        <h3>Юнит-тесттер (FakeRepository + runTest)</h3>
+        <ul>
+          <li><code>NetworkAndRetryTest</code> (13 тест): Retry, Cancellation, HTTP 404/500, Timeout, Offline кэш, NetworkModule, DTO, WorkManager саясаты.</li>
+          <li><code>DomainAndUtilsTest</code> (7 тест): <code>CurrencyConverter</code>, <code>groupingBy</code> аналитика, кеңестер, мапперлер, <code>Extensions</code>.</li>
+          <li><code>ViewModelsTest</code> (10 тест): Home, Add/Edit, Analytics, Rates (<code>debounce</code> + сүзгі), Profile (<code>SharedFlow</code>).</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3>Сапа және релиз (14–15 дәріс)</h3>
+        <ul>
+          <li><code>StrictMode</code> — тек <code>BuildConfig.DEBUG</code> сборкада.</li>
+          <li><code>LeakCanary 2.14</code> — тек <code>debugImplementation</code>.</li>
+          <li><code>proguard-rules.pro</code> — Gson DTO, Room Entity және enum <code>-keep</code> ережелерімен қорғалған.</li>
+          <li>Логтау перехватчигі релизде <code>Level.NONE</code>.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+  <div class="ftr"><span>./gradlew testDebugUnitTest assembleRelease — BUILD SUCCESSFUL</span><span>Слайд 7 / 9</span></div>
+</section>
+
+<!-- SLIDE 8: TEAM CONTRIBUTIONS -->
+<section class="slide">
+  <div class="hdr"><h2>7. Команда рөлдері және GitHub PR тарихы</h2><span class="speaker">Спикер: Нұрдаулет (45 сек)</span></div>
+  <div class="content">
+    <table>
+      <thead>
+        <tr>
+          <th style="width:18%">Қатысушы</th>
+          <th style="width:16%">GitHub</th>
+          <th style="width:20%">PR / Коммиттер</th>
+          <th>Қосқан үлесі</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>Бақытбек</strong></td>
+          <td><code>Cerik222</code></td>
+          <td>Базалық жоба + PR #5 (Merged) + PR #1–#7 ревью</td>
+          <td>Room v2 + <code>MIGRATION_1_2</code>, <code>OfflineTransactionRepository</code>, <code>Extensions</code>, Басты экран (Undo), Операция қосу/өзгерту (Edit), DI, R8 APK, <code>README</code> және 20 қорғау сұрағы.</td>
+        </tr>
+        <tr>
+          <td><strong>Нұрасыл</strong></td>
+          <td><code>tiderk2-source</code></td>
+          <td>PR #1, PR #6, PR #7 (барлығы Merged)</td>
+          <td>13 желі/қате/WorkManager тесті, <code>RatesScreen</code> (<code>FilterChip</code> + бос іздеу + <code>@Preview</code>), <code>ProfileScreen</code> (<code>SharedFlow</code> Snackbar), <code>RatesSyncWorker</code> және есеп бөлімі.</td>
+        </tr>
+        <tr>
+          <td><strong>Нұрдаулет</strong></td>
+          <td><code>Nurdau2499</code></td>
+          <td>PR #2, PR #3, PR #4 (барлығы Merged)</td>
+          <td><code>AnalyticsInsight</code> + 3 тест, жарық/қараңғы тема контрасты, Light/Dark/320dp <code>@Preview</code>, тар экран версткасы, <code>docs/REPORT.md</code> (R8 кестесі, ПМУА 007-26).</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="ftr"><span>7 біріктірілген Pull Request · 3 қатысушының бөлек коммиттері</span><span>Слайд 8 / 9</span></div>
+</section>
+
+<!-- SLIDE 9: SUMMARY & DEMO -->
+<section class="slide">
+  <div class="hdr"><h2>8. Қорытынды және тірі демонстрация</h2><span class="speaker">Спикер: Барлық команда (30 сек)</span></div>
+  <div class="content">
+    <div class="grid2">
+      <div class="card">
+        <h3>Не дайын?</h3>
+        <ul>
+          <li>Толық жұмыс істейтін 5 экранды Android қолданба (кіріс, шығыс, өңдеу, өшіру+Undo, аналитика+кеңестер, тірі API бағамдары, конвертер, профиль).</li>
+          <li><strong>Offline-first</strong> (интернетсіз құламайды) + <strong>WorkManager</strong>.</li>
+          <li><strong>30 / 30 JUnit тест</strong> және <strong>1.54 МБ R8 Release APK</strong>.</li>
+          <li>PDF есеп (ПМУА 007-26 декларациясымен) және <strong>GitHub</strong> тарихы.</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3>Қазір көрсетеміз (Демо)</h3>
+        <ul>
+          <li>1. Жаңа кіріс/шығыс қосу → өңдеу (Edit) → өшіріп «Қайтару».</li>
+          <li>2. «Аналитика» бетінде <code>groupingBy</code> пайыздары мен кеңестер.</li>
+          <li>3. «Бағам» бетінде нақты конвертер және «Негізгі / Барлығы» сүзгісі.</li>
+          <li>4. Ұшақ режимін қосып, Room кэшімен құламай жұмыс істеуін көрсету.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+  <div class="ftr"><span>Сұрақтарыңызға жауап беруге дайынбыз! · https://github.com/Cerik222/My-Budget-kz-app</span><span>Слайд 9 / 9</span></div>
+</section>
+
+</body>
+</html>

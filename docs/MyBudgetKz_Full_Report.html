@@ -2,7 +2,7 @@
 <html lang="kk">
 <head>
 <meta charset="UTF-8">
-<title>My Budget kz — Толық командалық есеп (1-күн қорытындысы)</title>
+<title>My Budget kz — Финалдық командалық есеп (28.12.2026)</title>
 <style>
   @page { size: A4; margin: 13mm 14mm; }
   body { font-family: "Segoe UI", Arial, sans-serif; color: #1b2422; line-height: 1.38; font-size: 9.5pt; }
@@ -29,21 +29,21 @@
 </style>
 </head>
 <body>
-  <h1>My Budget kz — Толық командалық есеп (1-күн қорытындысы, 25.12.2026)</h1>
+  <h1>My Budget kz — Финалдық командалық есеп (қорғауға дайын, 28.12.2026)</h1>
 
   <div class="meta">
     <p><strong>Пән / Тақырып №1:</strong> Android мобильді қолданба жасау (Kotlin, Jetpack Compose) — <em>Мультивалютты жеке қаржы есебі</em></p>
     <p><strong>Негізгі таза репозиторий:</strong> <a href="https://github.com/Cerik222/My-Budget-kz-app">https://github.com/Cerik222/My-Budget-kz-app</a> &nbsp;|&nbsp; <strong>Пакет:</strong> <code>kz.mybudget</code> &nbsp;|&nbsp; <strong>Gradle JDK:</strong> 21</p>
     <p><strong>Стек (тек 2–15 дәрістер):</strong> Compose + Material 3, Navigation Compose, MVVM (StateFlow/SharedFlow, <code>combine</code> + <code>stateIn</code>), Room v2 + <code>MIGRATION_1_2</code>, OkHttp + Retrofit + Gson (<code>open.er-api.com</code>), WorkManager, қолмен DI (<code>AppContainer</code>), <code>StrictMode</code>, <code>LeakCanary 2.14</code>, R8, JUnit + <code>runTest</code>. <em>(Hilt, Koin, RxJava, Canvas жоқ.)</em></p>
     <p>
-      <span class="badge">22 / 22 JUnit тест сәтті</span>
-      <span class="badge">Release R8 APK: 1.54 МБ (−91.4%)</span>
-      <span class="badge">5/5 экран эмуляторда тексерілді</span>
-      <span class="badge badge-warn">1-күн мақсаты орындалды</span>
+      <span class="badge">30 / 30 JUnit тест сәтті</span>
+      <span class="badge">7 / 7 PR біріктірілді</span>
+      <span class="badge">Release R8 APK (~1.54 МБ)</span>
+      <span class="badge">29.12 қорғауға дайын</span>
     </p>
   </div>
 
-  <h2>1. Команда үлесі және 1-күнде орындалған жұмыстар (25 желтоқсан)</h2>
+  <h2>1. Команда үлесі және барлық біріктірілген Pull Request-тер (PR #1–#7)</h2>
   <table>
     <thead>
       <tr>
@@ -57,9 +57,9 @@
         <td><strong>Бақытбек</strong><br><code>Cerik222</code><br><em>(репо иесі)</em></td>
         <td>
           <code>e14762d</code> (базалық жоба)<br>
-          <code>bcdbcb0</code> (<code>README.md</code>)<br>
-          <code>4b3e7ef</code> (PDF есеп)<br>
-          PR #1, #2, #3 merge
+          <strong>PR #5</strong> (<code>a36e07b</code>, Merged)<br>
+          <code>bcdbcb0</code>, <code>939353f</code> (құжаттама)<br>
+          PR #1–#7 ревью және merge
         </td>
         <td>
           <ul>
@@ -74,13 +74,14 @@
         <td><strong>Нұрасыл</strong><br><code>tiderk2-source</code></td>
         <td>
           <strong>PR #1</strong> (<code>009da2f</code>, Merged)<br>
-          <code>nurasyl/network-and-error-tests</code><br>
-          <em>(алдыңғы репода PR #2–#4: Retrofit, RateDao, Retry)</em>
+          <strong>PR #6</strong> (<code>cceb26d</code>, Merged)<br>
+          <strong>PR #7</strong> (<code>d9ecb05</code>, Merged)
         </td>
         <td>
           <ul>
-            <li><code>NetworkAndRetryTest.kt</code> — <strong>11 JUnit тестін</strong> жазды және тексерді: <code>retryWithBackoff</code> (IOException қайталау, <code>CancellationException</code> жұтпау), <code>HttpException</code> 404/500 → <code>AppError.SERVER</code> (қайталаусыз), <code>SocketTimeoutException</code> және <code>withTimeoutOrNull</code> → <code>AppError.TIMEOUT</code>, офлайн кезде Room кэшінің сақталуы (single source of truth), <code>NetworkModule</code> (10 с таймаут, debug <code>BODY</code> / release <code>NONE</code>), <code>RatesResponseDto</code> JSON парсингі.</li>
-            <li>Желі қабаты (<code>RatesApi</code>, <code>RatesResponseDto</code>, <code>NetworkRatesRepository</code>, <code>Retry</code>, <code>RatesScreen</code>, <code>ProfileScreen</code>, <code>RatesSyncWorker</code>) дәріс үлгілерімен тексерілді.</li>
+            <li><strong>PR #1 (<code>nurasyl/network-and-error-tests</code>):</strong> 11 желі және қате тесті (<code>retryWithBackoff</code>, <code>CancellationException</code>, HTTP 404/500, <code>SocketTimeoutException</code>, <code>withTimeoutOrNull</code>, офлайн Room кэші, <code>NetworkModule</code>, <code>RatesResponseDto</code>).</li>
+            <li><strong>PR #6 (<code>nurasyl/rates-and-profile-ux</code>):</strong> <code>RatesScreen</code> («Негізгі / Барлығы» <code>FilterChip</code>, бос іздеу күйі, Light/Dark <code>@Preview</code>), <code>ProfileScreen</code> (<code>SharedFlow</code> «Сақталды» <code>Snackbar</code>, <code>@Preview</code>) және 3 тест.</li>
+            <li><strong>PR #7 (<code>nurasyl/workmanager-and-docs</code>):</strong> <code>RatesSyncWorker</code> (12 сағ, <code>NetworkType.CONNECTED</code>, <code>KEEP</code>) тексерісі, 2 жаңа тест (барлығы 13 желі/worker тесті) және <code>docs/REPORT.md</code> (ПМУА 007-26).</li>
           </ul>
         </td>
       </tr>
@@ -89,7 +90,7 @@
         <td>
           <strong>PR #2</strong> (<code>947df36</code>, Merged)<br>
           <strong>PR #3</strong> (<code>02df0f3</code>, Merged)<br>
-          <strong>PR #4</strong> (<code>6fc26fb</code>, Open)
+          <strong>PR #4</strong> (<code>4deac4a</code>, Merged)
         </td>
         <td>
           <ul>
@@ -142,8 +143,8 @@
     <tbody>
       <tr>
         <td><strong>JUnit тесттері</strong> (<code>./gradlew testDebugUnitTest</code>, JDK 21)</td>
-        <td><strong>22 / 22 сәтті (0 қате)</strong></td>
-        <td><code>NetworkAndRetryTest</code> (11), <code>DomainAndUtilsTest</code> (7), <code>ViewModelsTest</code> (4). Компилятор ескертулері: 0.</td>
+        <td><strong>30 / 30 сәтті (0 қате)</strong></td>
+        <td><code>NetworkAndRetryTest</code> (13), <code>DomainAndUtilsTest</code> (7), <code>ViewModelsTest</code> (10). Компилятор ескертулері: 0.</td>
       </tr>
       <tr>
         <td><strong>R8 релиз оңтайландыруы</strong> (<code>./gradlew assembleRelease</code>)</td>

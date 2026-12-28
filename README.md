@@ -79,11 +79,11 @@ app/src/main/java/kz/mybudget/
 
 ## Тестілеу және релиз көрсеткіштері
 
-- **Юнит-тесттер:** **28 / 28 тест сәтті өтті** (`./gradlew testDebugUnitTest`):
-  - `NetworkAndRetryTest` — 11 тест (Retrofit/OkHttp баптауы, DTO парсинг, `HttpException`, `SocketTimeoutException`, `IOException`, `Retry` және `CancellationException`)
+- **Юнит-тесттер:** **30 / 30 тест сәтті өтті** (`./gradlew testDebugUnitTest`):
+  - `NetworkAndRetryTest` — 13 тест (Retrofit/OkHttp баптауы, DTO парсинг, `HttpException`, `SocketTimeoutException`, `IOException`, `Retry`, `CancellationException` және `RatesSyncWorker` саясаты)
   - `DomainAndUtilsTest` — 7 тест (`CurrencyConverter`, `Analytics` + `groupingBy`, қаржылық кеңестер, мапперлер, `Extensions`)
   - `ViewModelsTest` — 10 тест (`HomeViewModel`, `AddTransactionViewModel` қосу/өңдеу/валидация, `AnalyticsViewModel`, `RatesViewModel` сүзгі + `debounce`, `ProfileViewModel` `SharedFlow` — Fake репозиторийлермен)
-- **Қорғау сұрақтары (20 сұрақ-жауап):** [docs/DEFENSE_20_QA.md](docs/DEFENSE_20_QA.md)
+- **Қорғау материалдары:** [docs/MyBudgetKz_Full_Report.pdf](docs/MyBudgetKz_Full_Report.pdf) · [docs/MyBudgetKz_Presentation.pdf](docs/MyBudgetKz_Presentation.pdf) · [docs/TEST_CHECKLIST.md](docs/TEST_CHECKLIST.md) · [docs/DEFENSE_20_QA.md](docs/DEFENSE_20_QA.md)
 - **R8 релиз оңтайландыруы:**
   - Debug APK: **17.91 МБ**
   - Release APK (R8 `isMinifyEnabled = true`, `isShrinkResources = true`): **1.54 МБ**
