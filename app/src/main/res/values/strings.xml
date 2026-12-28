@@ -20,9 +20,14 @@
     <string name="home_spent_ratio">Шығыс үлесі: %1$d%%</string>
     <string name="home_saved_ratio">Жинақ: %1$d%%</string>
     <string name="home_barys_title">Барыс кеңесі</string>
-    <string name="home_barys_good">Тамаша! Кірісіңіздің %1$d%% бөлігін үнемдеп тұрсыз.</string>
-    <string name="home_barys_warn">Назар аударыңыз: шығыс үлесі %1$d%% жетті, үнемдеуді бастаңыз.</string>
-    <string name="home_barys_welcome">Сәлем! Қаржыңызды бірге реттеп, мақсатқа жетейік.</string>
+    <string name="home_barys_headline_good">Жинақ тамаша жүріп жатыр.</string>
+    <string name="home_barys_headline_warn">Шығысты бақылап жүрейік.</string>
+    <string name="home_barys_headline_welcome">Бірге бастайық!</string>
+    <string name="home_barys_good">Кірісіңіздің %1$d%% бөлігін үнемдеп тұрсыз.</string>
+    <string name="home_barys_warn">Шығыс үлесі %1$d%% жетті, үнемдеуді бастаңыз.</string>
+    <string name="home_barys_welcome">Алғашқы операцияны қосыңыз — мен есептеп отырамын.</string>
+    <string name="home_section_tag">ЖЕКЕ БЮДЖЕТ</string>
+    <string name="analytics_quote_author">— Барыс, сіздің бюджет досыңыз</string>
     <string name="home_empty_title">Операциялар әлі жоқ</string>
     <string name="home_empty_text">Алғашқы кіріс не шығысты қосу үшін «+» батырмасын басыңыз</string>
     <string name="home_skipped_warning">Бағамы жоқ %1$d операция балансқа кірмеді</string>
@@ -107,4 +112,5 @@
     <string name="profile_offline_note">Барлық операция мен бағам Room дерекқорында сақталады (Offline-first).</string>
     <string name="profile_mascot_title">Барыс — қаржы көмекшіңіз</string>
     <string name="profile_mascot_subtitle">Ұлттық нақыштағы заманауи бюджет есебі. Барлық есеп теңгеде және 10 валютада.</string>
+    <string name="profile_settings_header">БЮДЖЕТ БАПТАУЛАРЫ</string>
 </resources>

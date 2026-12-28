@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -28,20 +29,18 @@ import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.SwapHoriz
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
-import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -100,11 +99,7 @@ import kz.mybudget.util.toDateTimeText
 
 private const val RATES_SOURCE_URL = "https://www.exchangerate-api.com"
 
-/** Валюталар тізімін сүзу режимі: тек негізгі валюталар немесе барлығы. */
-enum class RatesFilter {
-    MAIN,
-    ALL
-}
+enum class RatesFilter { MAIN, ALL }
 
 /** 12 және 13-дәріс: debounce(300) + distinctUntilChanged + offline-first Room + SharedFlow қатесі. */
 sealed class RatesUiState {
@@ -148,7 +143,6 @@ class RatesViewModel(
         if (rates.isEmpty() && refreshing) return@combine RatesUiState.Loading
         if (rates.isEmpty() && err != null) return@combine RatesUiState.Error(err)
 
-        // Сүзгі: «Негізгі» таңдалса Currencies.supported ішіндегі валюталар ғана қалады
         val byFilter = when (selectedFilter) {
             RatesFilter.MAIN -> rates.filter { it.code in Currencies.supported }
             RatesFilter.ALL -> rates
@@ -240,7 +234,6 @@ fun RatesRoute(
     )
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun RatesScreen(
     uiState: RatesUiState,
@@ -257,57 +250,63 @@ fun RatesScreen(
 
     Scaffold(
         containerColor = MaterialTheme.colorScheme.background,
-        topBar = {
-            TopAppBar(
-                colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = MaterialTheme.colorScheme.background
-                ),
-                title = {
-                    Text(
-                        text = stringResource(R.string.rates_title),
-                        style = MaterialTheme.typography.titleLarge,
-                        fontWeight = FontWeight.ExtraBold
-                    )
-                },
-                actions = {
-                    Surface(
-                        color = MaterialTheme.colorScheme.primaryContainer,
-                        shape = CircleShape,
-                        modifier = Modifier.padding(end = 12.dp).size(40.dp)
-                    ) {
-                        IconButton(onClick = onRefresh) {
-                            Icon(
-                                imageVector = Icons.Filled.Refresh,
-                                contentDescription = stringResource(R.string.rates_refresh),
-                                tint = MaterialTheme.colorScheme.onPrimaryContainer
-                            )
-                        }
-                    }
-                }
-            )
-        },
         snackbarHost = { SnackbarHost(snackbarHostState) }
     ) { padding ->
-        when (uiState) {
-            RatesUiState.Loading -> LoadingView(Modifier.padding(padding))
-            is RatesUiState.Error -> ErrorView(
-                // Кэш бос кезде "сақталған деректер көрсетілуде" деген мәтін дұрыс емес
-                message = if (uiState.error == AppError.NO_INTERNET) {
-                    stringResource(R.string.err_no_internet_empty)
-                } else {
-                    uiState.error.message()
-                },
-                onRetry = onRefresh,
-                modifier = Modifier.padding(padding)
-            )
-            is RatesUiState.Success -> {
-                Column(Modifier.fillMaxSize().padding(padding)) {
+        Column(Modifier.fillMaxSize().padding(padding).statusBarsPadding()) {
+            // Жылы тақырып + жаңарту батырмасы
+            Row(
+                modifier = Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 6.dp),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Column {
+                    Text(
+                        text = stringResource(R.string.home_section_tag),
+                        style = MaterialTheme.typography.labelSmall,
+                        letterSpacing = 1.2.sp,
+                        fontWeight = FontWeight.Bold,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                    Text(
+                        text = stringResource(R.string.rates_title),
+                        fontSize = 28.sp,
+                        fontWeight = FontWeight.ExtraBold,
+                        letterSpacing = (-0.5).sp
+                    )
+                }
+                Surface(
+                    color = moneyColors.cardSurface,
+                    shape = CircleShape,
+                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+                    modifier = Modifier.size(44.dp)
+                ) {
+                    IconButton(onClick = onRefresh) {
+                        Icon(
+                            imageVector = Icons.Filled.Refresh,
+                            contentDescription = stringResource(R.string.rates_refresh),
+                            tint = MaterialTheme.colorScheme.primary
+                        )
+                    }
+                }
+            }
+
+            when (uiState) {
+                RatesUiState.Loading -> LoadingView()
+                is RatesUiState.Error -> ErrorView(
+                    message = if (uiState.error == AppError.NO_INTERNET) {
+                        stringResource(R.string.err_no_internet_empty)
+                    } else {
+                        uiState.error.message()
+                    },
+                    onRetry = onRefresh
+                )
+                is RatesUiState.Success -> {
                     if (uiState.isRefreshing) {
                         LinearProgressIndicator(Modifier.fillMaxWidth())
                     }
                     LazyColumn(
                         modifier = Modifier.fillMaxSize(),
-                        contentPadding = PaddingValues(16.dp),
+                        contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 24.dp),
                         verticalArrangement = Arrangement.spacedBy(12.dp)
                     ) {
                         if (uiState.isStale) {
@@ -334,7 +333,7 @@ fun RatesScreen(
                                 val converted = parsed?.let { CurrencyConverter.convert(it, fromCurrency, toCurrency, ratesMap) }
 
                                 Card(
-                                    shape = RoundedCornerShape(24.dp),
+                                    shape = RoundedCornerShape(26.dp),
                                     colors = CardDefaults.cardColors(containerColor = moneyColors.cardSurface),
                                     border = BorderStroke(1.dp, moneyColors.kazakhGold.copy(alpha = 0.45f)),
                                     modifier = Modifier.fillMaxWidth()
@@ -346,7 +345,7 @@ fun RatesScreen(
                                         KazakhOyuStrip(tint = moneyColors.kazakhGold, alpha = 0.55f)
                                         Row(verticalAlignment = Alignment.CenterVertically) {
                                             Surface(
-                                                color = MaterialTheme.colorScheme.primaryContainer,
+                                                color = moneyColors.warmPill,
                                                 shape = RoundedCornerShape(12.dp),
                                                 modifier = Modifier.size(36.dp)
                                             ) {
@@ -363,7 +362,7 @@ fun RatesScreen(
                                             Text(
                                                 text = stringResource(R.string.rates_converter_title),
                                                 style = MaterialTheme.typography.titleMedium,
-                                                fontWeight = FontWeight.Bold
+                                                fontWeight = FontWeight.ExtraBold
                                             )
                                         }
 
@@ -371,7 +370,7 @@ fun RatesScreen(
                                             value = convAmount,
                                             onValueChange = { convAmount = it },
                                             label = { Text(stringResource(R.string.add_amount_label)) },
-                                            shape = RoundedCornerShape(14.dp),
+                                            shape = RoundedCornerShape(16.dp),
                                             singleLine = true,
                                             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                                             modifier = Modifier.fillMaxWidth()
@@ -415,7 +414,7 @@ fun RatesScreen(
 
                                         if (converted != null) {
                                             Surface(
-                                                color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.65f),
+                                                color = moneyColors.incomeContainer,
                                                 shape = RoundedCornerShape(16.dp),
                                                 modifier = Modifier.fillMaxWidth()
                                             ) {
@@ -423,7 +422,7 @@ fun RatesScreen(
                                                     text = stringResource(R.string.rates_result, converted.formatMoney(toCurrency)),
                                                     fontSize = 18.sp,
                                                     fontWeight = FontWeight.ExtraBold,
-                                                    color = MaterialTheme.colorScheme.onPrimaryContainer,
+                                                    color = moneyColors.income,
                                                     modifier = Modifier.padding(horizontal = 14.dp, vertical = 12.dp)
                                                 )
                                             }
@@ -439,13 +438,16 @@ fun RatesScreen(
                                 onValueChange = onQueryChange,
                                 label = { Text(stringResource(R.string.rates_search)) },
                                 leadingIcon = { Icon(Icons.Filled.Search, contentDescription = null) },
-                                shape = RoundedCornerShape(16.dp),
+                                shape = RoundedCornerShape(18.dp),
+                                colors = OutlinedTextFieldDefaults.colors(
+                                    unfocusedContainerColor = moneyColors.cardSurface,
+                                    focusedContainerColor = moneyColors.cardSurface
+                                ),
                                 singleLine = true,
                                 modifier = Modifier.fillMaxWidth()
                             )
                         }
 
-                        // Негізгі валюталар мен барлық валютаны ауыстыру сүзгісі
                         item(key = "filter") {
                             Row(
                                 modifier = Modifier.fillMaxWidth(),
@@ -456,13 +458,13 @@ fun RatesScreen(
                                     FilterChip(
                                         selected = uiState.selectedFilter == RatesFilter.MAIN,
                                         onClick = { onFilterChange(RatesFilter.MAIN) },
-                                        shape = RoundedCornerShape(12.dp),
+                                        shape = RoundedCornerShape(14.dp),
                                         label = { Text(stringResource(R.string.rates_filter_main), fontWeight = FontWeight.SemiBold) }
                                     )
                                     FilterChip(
                                         selected = uiState.selectedFilter == RatesFilter.ALL,
                                         onClick = { onFilterChange(RatesFilter.ALL) },
-                                        shape = RoundedCornerShape(12.dp),
+                                        shape = RoundedCornerShape(14.dp),
                                         label = { Text(stringResource(R.string.rates_filter_all), fontWeight = FontWeight.SemiBold) }
                                     )
                                 }
@@ -485,7 +487,6 @@ fun RatesScreen(
                             }
                         }
 
-                        // API шарты: тегін бағамды көрсеткен жерде дереккөзге сілтеме міндетті
                         if (uiState.allRates.isNotEmpty()) {
                             item(key = "source") {
                                 val uriHandler = LocalUriHandler.current
@@ -502,22 +503,29 @@ fun RatesScreen(
                         if (uiState.items.isEmpty()) {
                             item(key = "empty") {
                                 val isSearchEmpty = uiState.allRates.isNotEmpty()
-                                EmptyView(
-                                    title = stringResource(
-                                        if (isSearchEmpty) R.string.rates_search_empty_title else R.string.rates_empty_title
-                                    ),
-                                    text = stringResource(
-                                        if (isSearchEmpty) R.string.rates_search_empty_text else R.string.rates_empty_text
-                                    ),
-                                    modifier = Modifier.fillMaxWidth().height(200.dp)
-                                )
+                                Card(
+                                    shape = RoundedCornerShape(24.dp),
+                                    colors = CardDefaults.cardColors(containerColor = moneyColors.cardSurface),
+                                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+                                    modifier = Modifier.fillMaxWidth()
+                                ) {
+                                    EmptyView(
+                                        title = stringResource(
+                                            if (isSearchEmpty) R.string.rates_search_empty_title else R.string.rates_empty_title
+                                        ),
+                                        text = stringResource(
+                                            if (isSearchEmpty) R.string.rates_search_empty_text else R.string.rates_empty_text
+                                        ),
+                                        modifier = Modifier.fillMaxWidth().height(210.dp)
+                                    )
+                                }
                             }
                         } else {
                             items(uiState.items, key = { it.code }) { rate ->
                                 Card(
-                                    shape = RoundedCornerShape(18.dp),
+                                    shape = RoundedCornerShape(20.dp),
                                     colors = CardDefaults.cardColors(containerColor = moneyColors.cardSurface),
-                                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.6f)),
+                                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
                                     modifier = Modifier.fillMaxWidth()
                                 ) {
                                     Row(
@@ -525,7 +533,7 @@ fun RatesScreen(
                                         verticalAlignment = Alignment.CenterVertically
                                     ) {
                                         Surface(
-                                            color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.75f),
+                                            color = moneyColors.warmPill,
                                             shape = CircleShape,
                                             modifier = Modifier.size(42.dp)
                                         ) {
@@ -553,7 +561,7 @@ fun RatesScreen(
                                         }
                                         Text(
                                             text = rate.perUsd.formatMoney(rate.code),
-                                            style = MaterialTheme.typography.titleSmall,
+                                            style = MaterialTheme.typography.titleSmall.copy(fontFeatureSettings = "tnum"),
                                             fontWeight = FontWeight.ExtraBold,
                                             color = MaterialTheme.colorScheme.primary
                                         )

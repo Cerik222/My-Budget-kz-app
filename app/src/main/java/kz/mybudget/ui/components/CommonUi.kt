@@ -66,6 +66,7 @@ import kz.mybudget.R
 import kz.mybudget.domain.model.AppError
 import kz.mybudget.domain.model.Category
 import kz.mybudget.domain.model.Currencies
+import kz.mybudget.ui.theme.LocalMoneyColors
 import kz.mybudget.ui.theme.MyBudgetTheme
 import kz.mybudget.util.currencySymbol
 
@@ -78,7 +79,7 @@ fun LoadingView(modifier: Modifier = Modifier) {
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
         Surface(
-            color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.55f),
+            color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.65f),
             shape = CircleShape,
             modifier = Modifier.size(68.dp)
         ) {
@@ -130,7 +131,7 @@ fun ErrorView(message: String, onRetry: () -> Unit, modifier: Modifier = Modifie
         Spacer(modifier = Modifier.height(18.dp))
         Button(
             onClick = onRetry,
-            shape = RoundedCornerShape(14.dp)
+            shape = RoundedCornerShape(16.dp)
         ) {
             Icon(Icons.Filled.Refresh, contentDescription = null, modifier = Modifier.size(18.dp))
             Spacer(modifier = Modifier.width(8.dp))
@@ -146,12 +147,17 @@ fun EmptyView(title: String, text: String, modifier: Modifier = Modifier) {
         verticalArrangement = Arrangement.Center,
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
-        BarysAvatar(size = 82.dp)
-        Spacer(modifier = Modifier.height(14.dp))
+        Image(
+            painter = painterResource(R.drawable.mascot_barys_full),
+            contentDescription = null,
+            contentScale = ContentScale.Fit,
+            modifier = Modifier.height(116.dp)
+        )
+        Spacer(modifier = Modifier.height(12.dp))
         Text(
             text = title,
             style = MaterialTheme.typography.titleMedium,
-            fontWeight = FontWeight.Bold,
+            fontWeight = FontWeight.ExtraBold,
             textAlign = TextAlign.Center
         )
         Spacer(modifier = Modifier.height(6.dp))
@@ -164,24 +170,28 @@ fun EmptyView(title: String, text: String, modifier: Modifier = Modifier) {
     }
 }
 
-/** Ұлттық нақыштағы Барыс маскотының дөңгелек аватары (алтын жиекпен). */
+/** Мөлдір фонды Барыс маскотының жылы дөңгелек аватары. */
 @Composable
 fun BarysAvatar(
     modifier: Modifier = Modifier,
-    size: Dp = 44.dp,
-    borderColor: Color = Color(0xFFF5C542)
+    size: Dp = 46.dp,
+    borderColor: Color = MaterialTheme.colorScheme.outlineVariant,
+    backgroundColor: Color = LocalMoneyColors.current.warmPill
 ) {
     Surface(
+        color = backgroundColor,
         shape = CircleShape,
-        border = BorderStroke(2.dp, borderColor),
-        shadowElevation = 2.dp,
+        border = BorderStroke(1.5.dp, borderColor),
         modifier = modifier.size(size)
     ) {
         Image(
             painter = painterResource(R.drawable.mascot_barys),
             contentDescription = null,
-            contentScale = ContentScale.Crop,
-            modifier = Modifier.fillMaxSize().clip(CircleShape)
+            contentScale = ContentScale.Fit,
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(top = 3.dp, start = 2.dp, end = 2.dp)
+                .clip(CircleShape)
         )
     }
 }
@@ -191,7 +201,7 @@ fun BarysAvatar(
 fun KazakhOyuWatermark(
     modifier: Modifier = Modifier,
     tint: Color = Color(0xFFF5C542),
-    alpha: Float = 0.22f
+    alpha: Float = 0.2f
 ) {
     Image(
         painter = painterResource(R.drawable.ic_kazakh_oyu),
@@ -213,7 +223,7 @@ fun KazakhOyuStrip(
         contentDescription = null,
         contentScale = ContentScale.FillWidth,
         colorFilter = ColorFilter.tint(tint),
-        modifier = modifier.fillMaxWidth().height(16.dp).alpha(alpha)
+        modifier = modifier.fillMaxWidth().height(15.dp).alpha(alpha)
     )
 }
 
@@ -227,7 +237,7 @@ fun CategoryIconBadge(
 ) {
     val accent = category.accentColor()
     Surface(
-        color = accent.copy(alpha = 0.14f),
+        color = accent.copy(alpha = 0.13f),
         shape = RoundedCornerShape(14.dp),
         modifier = modifier.size(size)
     ) {
@@ -262,7 +272,7 @@ fun CurrencyPicker(
             onValueChange = {},
             readOnly = true,
             label = { Text(label) },
-            shape = RoundedCornerShape(14.dp),
+            shape = RoundedCornerShape(16.dp),
             trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = expanded) },
             modifier = Modifier.menuAnchor(MenuAnchorType.PrimaryNotEditable).fillMaxWidth()
         )
@@ -325,18 +335,18 @@ fun Category.icon(): ImageVector = when (this) {
 
 /** Әр санаттың визуалды екпін түсі (тізім мен аналитика үшін). */
 fun Category.accentColor(): Color = when (this) {
-    Category.FOOD -> Color(0xFFEA580C)
-    Category.TRANSPORT -> Color(0xFF0284C7)
-    Category.HOUSING -> Color(0xFF7C3AED)
-    Category.HEALTH -> Color(0xFFE11D48)
-    Category.EDUCATION -> Color(0xFF4F46E5)
-    Category.ENTERTAINMENT -> Color(0xFFD97706)
-    Category.SHOPPING -> Color(0xFFDB2777)
-    Category.OTHER_EXPENSE -> Color(0xFF64748B)
-    Category.SALARY -> Color(0xFF059669)
-    Category.SCHOLARSHIP -> Color(0xFF0D9488)
-    Category.GIFT -> Color(0xFFF59E0B)
-    Category.OTHER_INCOME -> Color(0xFF10B981)
+    Category.FOOD -> Color(0xFFD96B27)
+    Category.TRANSPORT -> Color(0xFF247BA0)
+    Category.HOUSING -> Color(0xFF6B52AE)
+    Category.HEALTH -> Color(0xFFC94A38)
+    Category.EDUCATION -> Color(0xFF3E5C9A)
+    Category.ENTERTAINMENT -> Color(0xFFD99B16)
+    Category.SHOPPING -> Color(0xFFB84A7E)
+    Category.OTHER_EXPENSE -> Color(0xFF6E6A63)
+    Category.SALARY -> Color(0xFF1B6B4D)
+    Category.SCHOLARSHIP -> Color(0xFF1F7A7A)
+    Category.GIFT -> Color(0xFFD99B16)
+    Category.OTHER_INCOME -> Color(0xFF2D8A61)
 }
 
 @Composable

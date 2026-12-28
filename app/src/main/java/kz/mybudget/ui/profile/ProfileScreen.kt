@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
@@ -27,7 +28,6 @@ import androidx.compose.material.icons.filled.VerifiedUser
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
@@ -36,8 +36,6 @@ import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
-import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -47,7 +45,6 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
@@ -68,6 +65,7 @@ import kotlinx.coroutines.flow.collectLatest
 import kz.mybudget.R
 import kz.mybudget.data.repository.SettingsRepository
 import kz.mybudget.ui.AppViewModelProvider
+import kz.mybudget.ui.components.BarysAvatar
 import kz.mybudget.ui.components.CurrencyPicker
 import kz.mybudget.ui.components.KazakhOyuStrip
 import kz.mybudget.ui.components.KazakhOyuWatermark
@@ -85,14 +83,12 @@ class ProfileViewModel(
     private val _savedEvents = MutableSharedFlow<Unit>(extraBufferCapacity = 1)
     val savedEvents: SharedFlow<Unit> = _savedEvents.asSharedFlow()
 
-    /** Пайдаланушы атын сақтап, экранға «Сақталды» оқиғасын жібереді. */
     fun onNameChange(name: String) {
         val cleaned = name.trim()
         settingsRepository.setUserName(cleaned)
         _savedEvents.tryEmit(Unit)
     }
 
-    /** Негізгі валютаны сақтап, экранға «Сақталды» оқиғасын жібереді. */
     fun onCurrencyChange(code: String) {
         if (code == settingsRepository.mainCurrency.value) return
         settingsRepository.setMainCurrency(code)
@@ -125,7 +121,6 @@ fun ProfileRoute(
     )
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ProfileScreen(
     userName: String,
@@ -137,154 +132,125 @@ fun ProfileScreen(
     var nameInput by rememberSaveable(userName) { mutableStateOf(userName) }
     val moneyColors = LocalMoneyColors.current
     val displayName = userName.ifBlank { stringResource(R.string.profile_default_user) }
-    val initial = userName.trim().firstOrNull()?.uppercaseChar()?.toString()
 
     Scaffold(
         containerColor = MaterialTheme.colorScheme.background,
-        topBar = {
-            TopAppBar(
-                colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = MaterialTheme.colorScheme.background
-                ),
-                title = {
-                    Text(
-                        text = stringResource(R.string.profile_title),
-                        style = MaterialTheme.typography.titleLarge,
-                        fontWeight = FontWeight.ExtraBold
-                    )
-                }
-            )
-        },
         snackbarHost = { SnackbarHost(snackbarHostState) }
     ) { padding ->
         Column(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(padding)
+                .statusBarsPadding()
                 .verticalScroll(rememberScrollState())
-                .padding(16.dp),
+                .padding(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 24.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
-            // Профильдің ұлттық оюлы градиент бас карточкасы
-            Surface(
-                shape = RoundedCornerShape(26.dp),
-                border = BorderStroke(1.2.dp, Color(0xFFF5C542).copy(alpha = 0.45f)),
-                shadowElevation = 4.dp,
+            // Жылы тақырып + Барыс аватары
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Column {
+                    Text(
+                        text = stringResource(R.string.home_section_tag),
+                        style = MaterialTheme.typography.labelSmall,
+                        letterSpacing = 1.2.sp,
+                        fontWeight = FontWeight.Bold,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                    Text(
+                        text = stringResource(R.string.nav_profile),
+                        fontSize = 28.sp,
+                        fontWeight = FontWeight.ExtraBold,
+                        letterSpacing = (-0.5).sp
+                    )
+                }
+                BarysAvatar(size = 46.dp, borderColor = moneyColors.kazakhGold.copy(alpha = 0.6f))
+            }
+
+            // Тек Барыс маскоты бар жылы алтын-крем бас карточка (фонсыз, қозысыз!)
+            Card(
+                shape = RoundedCornerShape(28.dp),
+                colors = CardDefaults.cardColors(containerColor = moneyColors.kazakhGoldContainer),
+                border = BorderStroke(1.2.dp, moneyColors.kazakhGold.copy(alpha = 0.45f)),
                 modifier = Modifier.fillMaxWidth()
             ) {
-                Box(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .background(moneyColors.heroBrush)
-                ) {
+                Box(modifier = Modifier.fillMaxWidth()) {
                     KazakhOyuWatermark(
-                        modifier = Modifier
-                            .align(Alignment.TopEnd)
-                            .size(116.dp),
-                        alpha = 0.22f
+                        modifier = Modifier.align(Alignment.TopEnd).size(110.dp),
+                        tint = moneyColors.kazakhGold,
+                        alpha = 0.16f
                     )
                     Column(modifier = Modifier.fillMaxWidth()) {
                         Row(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(start = 20.dp, end = 20.dp, top = 18.dp, bottom = 12.dp),
+                            modifier = Modifier.fillMaxWidth().padding(start = 14.dp, end = 16.dp, top = 16.dp, bottom = 8.dp),
                             verticalAlignment = Alignment.CenterVertically
                         ) {
-                            Surface(
-                                color = Color.White.copy(alpha = 0.2f),
-                                shape = CircleShape,
-                                border = BorderStroke(2.dp, Color(0xFFF5C542)),
-                                modifier = Modifier.size(64.dp)
-                            ) {
-                                Box(contentAlignment = Alignment.Center) {
-                                    if (initial != null) {
-                                        Text(
-                                            text = initial,
-                                            fontSize = 26.sp,
-                                            fontWeight = FontWeight.ExtraBold,
-                                            color = Color.White
-                                        )
-                                    } else {
-                                        Icon(
-                                            imageVector = Icons.Filled.Person,
-                                            contentDescription = null,
-                                            tint = Color.White,
-                                            modifier = Modifier.size(30.dp)
-                                        )
-                                    }
-                                }
-                            }
-                            Spacer(Modifier.width(16.dp))
-                            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                            Image(
+                                painter = painterResource(R.drawable.mascot_barys_full),
+                                contentDescription = null,
+                                contentScale = ContentScale.Fit,
+                                modifier = Modifier.height(112.dp).width(78.dp)
+                            )
+                            Spacer(Modifier.width(12.dp))
+                            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(5.dp)) {
+                                Text(
+                                    text = "MY BUDGET KZ",
+                                    style = MaterialTheme.typography.labelSmall,
+                                    letterSpacing = 1.4.sp,
+                                    fontWeight = FontWeight.ExtraBold,
+                                    color = moneyColors.expense
+                                )
                                 Text(
                                     text = displayName,
                                     style = MaterialTheme.typography.titleLarge,
                                     fontWeight = FontWeight.ExtraBold,
-                                    color = Color.White
+                                    color = MaterialTheme.colorScheme.onSurface
+                                )
+                                Text(
+                                    text = stringResource(R.string.profile_mascot_subtitle),
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant
                                 )
                                 Surface(
-                                    color = Color.White.copy(alpha = 0.16f),
-                                    shape = RoundedCornerShape(10.dp)
+                                    color = moneyColors.espressoCard,
+                                    shape = RoundedCornerShape(50)
                                 ) {
                                     Text(
                                         text = "${stringResource(R.string.profile_main_currency)}: $mainCurrency (${mainCurrency.currencySymbol()})",
-                                        style = MaterialTheme.typography.labelMedium,
-                                        fontWeight = FontWeight.SemiBold,
-                                        color = Color.White,
-                                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp)
+                                        style = MaterialTheme.typography.labelSmall,
+                                        fontWeight = FontWeight.Bold,
+                                        color = Color(0xFFF5C542),
+                                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp)
                                     )
                                 }
                             }
                         }
                         KazakhOyuStrip(
+                            tint = moneyColors.kazakhGold,
                             modifier = Modifier.padding(horizontal = 14.dp, vertical = 6.dp),
-                            alpha = 0.65f
+                            alpha = 0.55f
                         )
                     }
                 }
             }
 
-            // Ұлттық маскоттар (Барыс пен Қозы) карточкасы
-            Card(
-                shape = RoundedCornerShape(22.dp),
-                colors = CardDefaults.cardColors(containerColor = moneyColors.kazakhGoldContainer),
-                border = BorderStroke(1.dp, moneyColors.kazakhGold.copy(alpha = 0.45f)),
-                modifier = Modifier.fillMaxWidth()
-            ) {
-                Row(
-                    modifier = Modifier.fillMaxWidth().padding(14.dp),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Image(
-                        painter = painterResource(R.drawable.mascot_kazakh_duo),
-                        contentDescription = null,
-                        contentScale = ContentScale.Crop,
-                        modifier = Modifier
-                            .size(86.dp)
-                            .clip(RoundedCornerShape(18.dp))
-                    )
-                    Spacer(Modifier.width(14.dp))
-                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                        Text(
-                            text = stringResource(R.string.profile_mascot_title),
-                            style = MaterialTheme.typography.titleSmall,
-                            fontWeight = FontWeight.ExtraBold,
-                            color = MaterialTheme.colorScheme.onSurface
-                        )
-                        Text(
-                            text = stringResource(R.string.profile_mascot_subtitle),
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
-                    }
-                }
-            }
+            // Баптаулар бөлімі тақырыбы
+            Text(
+                text = stringResource(R.string.profile_settings_header),
+                style = MaterialTheme.typography.labelMedium,
+                letterSpacing = 1.4.sp,
+                fontWeight = FontWeight.ExtraBold,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
 
             // Баптаулар карточкасы
             Card(
-                shape = RoundedCornerShape(22.dp),
+                shape = RoundedCornerShape(24.dp),
                 colors = CardDefaults.cardColors(containerColor = moneyColors.cardSurface),
-                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.6f)),
+                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
                 modifier = Modifier.fillMaxWidth()
             ) {
                 Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
@@ -293,7 +259,7 @@ fun ProfileScreen(
                         onValueChange = { nameInput = it },
                         label = { Text(stringResource(R.string.profile_name)) },
                         leadingIcon = { Icon(Icons.Filled.Person, contentDescription = null) },
-                        shape = RoundedCornerShape(14.dp),
+                        shape = RoundedCornerShape(16.dp),
                         singleLine = true,
                         keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
                         keyboardActions = KeyboardActions(onDone = { onSaveName(nameInput) }),
@@ -301,7 +267,7 @@ fun ProfileScreen(
                     )
                     Button(
                         onClick = { onSaveName(nameInput) },
-                        shape = RoundedCornerShape(14.dp),
+                        shape = RoundedCornerShape(16.dp),
                         modifier = Modifier.fillMaxWidth().height(50.dp)
                     ) {
                         Text(
@@ -318,12 +284,11 @@ fun ProfileScreen(
                 }
             }
 
-            // Offline-first ақпараттық карточкасы
+            // Offline-first ақпарат карточкасы
             Card(
-                shape = RoundedCornerShape(20.dp),
-                colors = CardDefaults.cardColors(
-                    containerColor = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.45f)
-                ),
+                shape = RoundedCornerShape(24.dp),
+                colors = CardDefaults.cardColors(containerColor = moneyColors.cardSurface),
+                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
                 modifier = Modifier.fillMaxWidth()
             ) {
                 Row(
@@ -331,15 +296,15 @@ fun ProfileScreen(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Surface(
-                        color = MaterialTheme.colorScheme.primary.copy(alpha = 0.14f),
-                        shape = CircleShape,
-                        modifier = Modifier.size(42.dp)
+                        color = moneyColors.incomeContainer,
+                        shape = RoundedCornerShape(14.dp),
+                        modifier = Modifier.size(44.dp)
                     ) {
                         Box(contentAlignment = Alignment.Center) {
                             Icon(
                                 imageVector = Icons.Filled.VerifiedUser,
                                 contentDescription = null,
-                                tint = MaterialTheme.colorScheme.primary,
+                                tint = moneyColors.income,
                                 modifier = Modifier.size(22.dp)
                             )
                         }

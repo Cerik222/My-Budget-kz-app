@@ -1,48 +1,48 @@
 package kz.mybudget.ui.add
 
 import android.content.res.Configuration
+import androidx.compose.animation.animateColorAsState
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.automirrored.filled.Backspace
 import androidx.compose.material.icons.filled.ArrowDownward
 import androidx.compose.material.icons.filled.ArrowUpward
+import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.EditNote
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FilterChip
-import androidx.compose.material3.FilterChipDefaults
+import androidx.compose.material.icons.filled.KeyboardArrowDown
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
-import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -50,7 +50,8 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -74,7 +75,6 @@ import kz.mybudget.domain.model.Currencies
 import kz.mybudget.domain.model.Transaction
 import kz.mybudget.domain.model.TransactionType
 import kz.mybudget.ui.AppViewModelProvider
-import kz.mybudget.ui.components.CurrencyPicker
 import kz.mybudget.ui.components.accentColor
 import kz.mybudget.ui.components.icon
 import kz.mybudget.ui.components.label
@@ -226,7 +226,6 @@ fun AddTransactionRoute(
     )
 }
 
-@OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 @Composable
 fun AddTransactionScreen(
     uiState: AddTransactionUiState,
@@ -240,195 +239,375 @@ fun AddTransactionScreen(
 ) {
     val moneyColors = LocalMoneyColors.current
     val activeAccent = if (uiState.type == TransactionType.INCOME) moneyColors.income else moneyColors.expense
+    val categories = Category.forType(uiState.type)
 
-    Scaffold(
-        containerColor = MaterialTheme.colorScheme.background,
-        topBar = {
-            TopAppBar(
-                colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = MaterialTheme.colorScheme.background
-                ),
-                title = {
-                    Text(
-                        text = stringResource(
-                            if (uiState.isEditing) R.string.edit_transaction else R.string.add_transaction
-                        ),
-                        fontWeight = FontWeight.ExtraBold
-                    )
-                },
-                navigationIcon = {
-                    IconButton(onClick = onBack) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.back))
-                    }
-                }
-            )
+    fun appendDigits(token: String) {
+        val current = uiState.amountInput
+        if (current.length >= 11) return
+        if (token == ".") {
+            if (current.contains(".")) return
+            onAmountChange(if (current.isEmpty()) "0." else "$current.")
+            return
         }
-    ) { padding ->
+        val next = if (current == "0") token else current + token
+        onAmountChange(next)
+    }
+
+    Scaffold(containerColor = MaterialTheme.colorScheme.background) { padding ->
         Column(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(padding)
-                .verticalScroll(rememberScrollState())
-                .padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(16.dp)
+                .statusBarsPadding()
         ) {
-            // Шығыс / Кіріс сегментті ауыстырғышы
-            Surface(
-                color = MaterialTheme.colorScheme.surfaceVariant,
-                shape = RoundedCornerShape(18.dp),
-                modifier = Modifier.fillMaxWidth()
+            // Жоғарғы тақырып жолағы
+            Box(
+                modifier = Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 6.dp)
             ) {
-                Row(
-                    modifier = Modifier.fillMaxWidth().padding(4.dp),
-                    horizontalArrangement = Arrangement.spacedBy(6.dp)
+                IconButton(
+                    onClick = onBack,
+                    modifier = Modifier.align(Alignment.CenterStart)
                 ) {
-                    TypeSegmentItem(
-                        label = stringResource(R.string.home_expense),
-                        icon = Icons.Filled.ArrowUpward,
-                        selected = uiState.type == TransactionType.EXPENSE,
-                        selectedColor = moneyColors.expense,
-                        onClick = { onTypeChange(TransactionType.EXPENSE) },
-                        modifier = Modifier.weight(1f)
-                    )
-                    TypeSegmentItem(
-                        label = stringResource(R.string.home_income),
-                        icon = Icons.Filled.ArrowDownward,
-                        selected = uiState.type == TransactionType.INCOME,
-                        selectedColor = moneyColors.income,
-                        onClick = { onTypeChange(TransactionType.INCOME) },
-                        modifier = Modifier.weight(1f)
-                    )
+                    Icon(Icons.Filled.Close, contentDescription = stringResource(R.string.back))
                 }
+                Text(
+                    text = stringResource(if (uiState.isEditing) R.string.edit_transaction else R.string.add_transaction),
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.ExtraBold,
+                    modifier = Modifier.align(Alignment.Center)
+                )
             }
 
-            // Сома және валюта карточкасы
-            Card(
-                shape = RoundedCornerShape(22.dp),
-                colors = CardDefaults.cardColors(containerColor = moneyColors.cardSurface),
-                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.6f)),
+            // Жоғарғы бөлік: Шығыс/Кіріс ауыстырғышы + 3 бағанды санат торы + ескертпе
+            Column(
+                modifier = Modifier
+                    .weight(1f)
+                    .verticalScroll(rememberScrollState())
+                    .padding(horizontal = 16.dp, vertical = 6.dp),
+                verticalArrangement = Arrangement.spacedBy(14.dp)
+            ) {
+                // Жылы беж сегментті Шығыс / Кіріс ауыстырғышы
+                Surface(
+                    color = moneyColors.warmPill,
+                    shape = RoundedCornerShape(20.dp),
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth().padding(5.dp),
+                        horizontalArrangement = Arrangement.spacedBy(6.dp)
+                    ) {
+                        TypeSegmentItem(
+                            label = stringResource(R.string.home_expense),
+                            icon = Icons.Filled.ArrowUpward,
+                            selected = uiState.type == TransactionType.EXPENSE,
+                            accentColor = moneyColors.expense,
+                            onClick = { onTypeChange(TransactionType.EXPENSE) },
+                            modifier = Modifier.weight(1f)
+                        )
+                        TypeSegmentItem(
+                            label = stringResource(R.string.home_income),
+                            icon = Icons.Filled.ArrowDownward,
+                            selected = uiState.type == TransactionType.INCOME,
+                            accentColor = moneyColors.income,
+                            onClick = { onTypeChange(TransactionType.INCOME) },
+                            modifier = Modifier.weight(1f)
+                        )
+                    }
+                }
+
+                // Санат тақырыбы
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Text(
+                        text = stringResource(R.string.add_category).uppercase(),
+                        style = MaterialTheme.typography.labelSmall,
+                        letterSpacing = 1.3.sp,
+                        fontWeight = FontWeight.ExtraBold,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                    Text(
+                        text = uiState.category.label(),
+                        style = MaterialTheme.typography.labelMedium,
+                        fontWeight = FontWeight.Bold,
+                        color = activeAccent
+                    )
+                }
+
+                // 3 бағанды санаттар торы (таза Compose Row + chunked)
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    categories.chunked(3).forEach { rowCats ->
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.spacedBy(8.dp)
+                        ) {
+                            rowCats.forEach { cat ->
+                                val isSelected = uiState.category == cat
+                                val catAccent = cat.accentColor()
+                                Surface(
+                                    color = if (isSelected) catAccent.copy(alpha = 0.12f) else moneyColors.cardSurface,
+                                    shape = RoundedCornerShape(16.dp),
+                                    border = BorderStroke(
+                                        width = if (isSelected) 1.5.dp else 1.dp,
+                                        color = if (isSelected) catAccent else MaterialTheme.colorScheme.outlineVariant
+                                    ),
+                                    modifier = Modifier
+                                        .weight(1f)
+                                        .clip(RoundedCornerShape(16.dp))
+                                        .clickable { onCategoryChange(cat) }
+                                ) {
+                                    Row(
+                                        modifier = Modifier.padding(horizontal = 8.dp, vertical = 10.dp),
+                                        verticalAlignment = Alignment.CenterVertically,
+                                        horizontalArrangement = Arrangement.Center
+                                    ) {
+                                        Icon(
+                                            imageVector = cat.icon(),
+                                            contentDescription = null,
+                                            tint = if (isSelected) catAccent else MaterialTheme.colorScheme.onSurfaceVariant,
+                                            modifier = Modifier.size(17.dp)
+                                        )
+                                        Spacer(Modifier.width(5.dp))
+                                        Text(
+                                            text = cat.label(),
+                                            style = MaterialTheme.typography.labelMedium,
+                                            fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium,
+                                            color = MaterialTheme.colorScheme.onSurface,
+                                            maxLines = 1,
+                                            overflow = TextOverflow.Ellipsis
+                                        )
+                                    }
+                                }
+                            }
+                            repeat(3 - rowCats.size) {
+                                Spacer(Modifier.weight(1f))
+                            }
+                        }
+                    }
+                }
+
+                // Ескертпе өрісі
+                OutlinedTextField(
+                    value = uiState.note,
+                    onValueChange = onNoteChange,
+                    placeholder = { Text(stringResource(R.string.add_note)) },
+                    leadingIcon = { Icon(Icons.Filled.EditNote, contentDescription = null) },
+                    shape = RoundedCornerShape(16.dp),
+                    colors = OutlinedTextFieldDefaults.colors(
+                        unfocusedContainerColor = moneyColors.cardSurface,
+                        focusedContainerColor = moneyColors.cardSurface
+                    ),
+                    singleLine = true,
+                    modifier = Modifier.fillMaxWidth()
+                )
+            }
+
+            // Төменгі кіріктірілген калькулятор-пернетақта панелі
+            Surface(
+                color = moneyColors.cardSurface,
+                shape = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp),
+                shadowElevation = 12.dp,
+                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
                 modifier = Modifier.fillMaxWidth()
             ) {
-                Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
-                    val errText = when (uiState.amountError) {
-                        AmountError.EMPTY -> stringResource(R.string.add_amount_err_empty)
-                        AmountError.NOT_POSITIVE -> stringResource(R.string.add_amount_err_positive)
-                        null -> null
-                    }
-                    OutlinedTextField(
-                        value = uiState.amountInput,
-                        onValueChange = onAmountChange,
-                        label = { Text(stringResource(R.string.add_amount_label)) },
-                        placeholder = { Text(stringResource(R.string.add_amount_hint)) },
-                        trailingIcon = {
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .navigationBarsPadding()
+                        .padding(horizontal = 16.dp, vertical = 14.dp),
+                    verticalArrangement = Arrangement.spacedBy(10.dp)
+                ) {
+                    // Сома және Валюта таңдау жолағы
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Column(Modifier.weight(1f)) {
                             Text(
-                                text = uiState.currency.currencySymbol(),
-                                fontSize = 20.sp,
+                                text = stringResource(R.string.add_amount_label).uppercase(),
+                                style = MaterialTheme.typography.labelSmall,
+                                letterSpacing = 1.2.sp,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                            val shown = uiState.amountInput.ifBlank { "0" }
+                            Text(
+                                text = "${uiState.currency.currencySymbol()} $shown",
+                                fontSize = 30.sp,
                                 fontWeight = FontWeight.ExtraBold,
                                 color = activeAccent,
-                                modifier = Modifier.padding(end = 12.dp)
+                                style = MaterialTheme.typography.headlineMedium.copy(fontFeatureSettings = "tnum"),
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis
                             )
-                        },
-                        textStyle = MaterialTheme.typography.headlineSmall.copy(fontWeight = FontWeight.Bold),
-                        shape = RoundedCornerShape(16.dp),
-                        singleLine = true,
-                        isError = errText != null,
-                        supportingText = errText?.let { { Text(it) } },
-                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
-                        modifier = Modifier.fillMaxWidth()
-                    )
-
-                    CurrencyPicker(
-                        selected = uiState.currency,
-                        label = stringResource(R.string.add_currency),
-                        onSelect = onCurrencyChange
-                    )
-                }
-            }
-
-            // Санат таңдау карточкасы
-            Card(
-                shape = RoundedCornerShape(22.dp),
-                colors = CardDefaults.cardColors(containerColor = moneyColors.cardSurface),
-                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.6f)),
-                modifier = Modifier.fillMaxWidth()
-            ) {
-                Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                    Text(
-                        text = stringResource(R.string.add_category),
-                        style = MaterialTheme.typography.titleSmall,
-                        fontWeight = FontWeight.Bold
-                    )
-                    FlowRow(
-                        horizontalArrangement = Arrangement.spacedBy(8.dp),
-                        verticalArrangement = Arrangement.spacedBy(6.dp)
-                    ) {
-                        Category.forType(uiState.type).forEach { cat ->
-                            val isSelected = uiState.category == cat
-                            val catColor = cat.accentColor()
-                            FilterChip(
-                                selected = isSelected,
-                                onClick = { onCategoryChange(cat) },
-                                shape = RoundedCornerShape(14.dp),
-                                label = {
-                                    Text(
-                                        text = cat.label(),
-                                        fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium
-                                    )
-                                },
-                                leadingIcon = {
-                                    Icon(
-                                        imageVector = cat.icon(),
-                                        contentDescription = null,
-                                        tint = if (isSelected) catColor else MaterialTheme.colorScheme.onSurfaceVariant,
-                                        modifier = Modifier.size(18.dp)
-                                    )
-                                },
-                                colors = FilterChipDefaults.filterChipColors(
-                                    selectedContainerColor = catColor.copy(alpha = 0.16f),
-                                    selectedLabelColor = MaterialTheme.colorScheme.onSurface
-                                ),
-                                border = FilterChipDefaults.filterChipBorder(
-                                    enabled = true,
-                                    selected = isSelected,
-                                    selectedBorderColor = catColor,
-                                    selectedBorderWidth = 1.5.dp
+                            val errText = when (uiState.amountError) {
+                                AmountError.EMPTY -> stringResource(R.string.add_amount_err_empty)
+                                AmountError.NOT_POSITIVE -> stringResource(R.string.add_amount_err_positive)
+                                null -> null
+                            }
+                            if (errText != null) {
+                                Text(
+                                    text = errText,
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = MaterialTheme.colorScheme.error
                                 )
-                            )
+                            }
+                        }
+
+                        CompactCurrencyPill(
+                            selected = uiState.currency,
+                            onSelect = onCurrencyChange
+                        )
+                    }
+
+                    // 4x4 тактильді цифрлық пернетақта
+                    val padSpacing = 8.dp
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(padSpacing)) {
+                        KeypadButton("1", { appendDigits("1") }, Modifier.weight(1f))
+                        KeypadButton("2", { appendDigits("2") }, Modifier.weight(1f))
+                        KeypadButton("3", { appendDigits("3") }, Modifier.weight(1f))
+                        KeypadActionButton(
+                            onClick = {
+                                if (uiState.amountInput.isNotEmpty()) {
+                                    onAmountChange(uiState.amountInput.dropLast(1))
+                                }
+                            },
+                            modifier = Modifier.weight(1f)
+                        ) {
+                            Icon(Icons.AutoMirrored.Filled.Backspace, contentDescription = null, modifier = Modifier.size(20.dp))
+                        }
+                    }
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(padSpacing)) {
+                        KeypadButton("4", { appendDigits("4") }, Modifier.weight(1f))
+                        KeypadButton("5", { appendDigits("5") }, Modifier.weight(1f))
+                        KeypadButton("6", { appendDigits("6") }, Modifier.weight(1f))
+                        KeypadButton("C", { onAmountChange("") }, Modifier.weight(1f), isAccent = true)
+                    }
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(padSpacing)) {
+                        KeypadButton("7", { appendDigits("7") }, Modifier.weight(1f))
+                        KeypadButton("8", { appendDigits("8") }, Modifier.weight(1f))
+                        KeypadButton("9", { appendDigits("9") }, Modifier.weight(1f))
+                        KeypadButton("000", { appendDigits("000") }, Modifier.weight(1f), isAccent = true)
+                    }
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(padSpacing)) {
+                        KeypadButton(".", { appendDigits(".") }, Modifier.weight(1f))
+                        KeypadButton("0", { appendDigits("0") }, Modifier.weight(1f))
+                        Surface(
+                            color = if (uiState.isSaving) MaterialTheme.colorScheme.primary.copy(alpha = 0.5f) else MaterialTheme.colorScheme.primary,
+                            shape = RoundedCornerShape(16.dp),
+                            modifier = Modifier
+                                .weight(2f)
+                                .height(52.dp)
+                                .clip(RoundedCornerShape(16.dp))
+                                .clickable(enabled = !uiState.isSaving, onClick = onSaveClick)
+                        ) {
+                            Box(contentAlignment = Alignment.Center) {
+                                Text(
+                                    text = stringResource(if (uiState.isEditing) R.string.add_update else R.string.add_save).uppercase(),
+                                    style = MaterialTheme.typography.titleSmall,
+                                    letterSpacing = 0.8.sp,
+                                    fontWeight = FontWeight.ExtraBold,
+                                    color = Color.White
+                                )
+                            }
                         }
                     }
                 }
             }
+        }
+    }
+}
 
-            // Ескертпе өрісі
-            OutlinedTextField(
-                value = uiState.note,
-                onValueChange = onNoteChange,
-                label = { Text(stringResource(R.string.add_note)) },
-                leadingIcon = { Icon(Icons.Filled.EditNote, contentDescription = null) },
-                shape = RoundedCornerShape(16.dp),
-                maxLines = 2,
-                modifier = Modifier.fillMaxWidth()
-            )
+@Composable
+private fun CompactCurrencyPill(
+    selected: String,
+    onSelect: (String) -> Unit
+) {
+    val moneyColors = LocalMoneyColors.current
+    var expanded by rememberSaveable { mutableStateOf(false) }
 
-            Spacer(Modifier.height(4.dp))
-
-            Button(
-                onClick = onSaveClick,
-                enabled = !uiState.isSaving,
-                shape = RoundedCornerShape(16.dp),
-                colors = ButtonDefaults.buttonColors(
-                    containerColor = activeAccent,
-                    contentColor = Color.White
-                ),
-                modifier = Modifier.fillMaxWidth().height(54.dp)
+    Box {
+        Surface(
+            color = moneyColors.warmPill,
+            shape = RoundedCornerShape(16.dp),
+            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+            modifier = Modifier
+                .clip(RoundedCornerShape(16.dp))
+                .clickable { expanded = true }
+        ) {
+            Row(
+                modifier = Modifier.padding(horizontal = 14.dp, vertical = 10.dp),
+                verticalAlignment = Alignment.CenterVertically
             ) {
                 Text(
-                    text = stringResource(if (uiState.isEditing) R.string.add_update else R.string.add_save),
-                    style = MaterialTheme.typography.titleMedium,
+                    text = "$selected · ${selected.currencySymbol()}",
+                    style = MaterialTheme.typography.labelLarge,
                     fontWeight = FontWeight.Bold
+                )
+                Spacer(Modifier.width(4.dp))
+                Icon(Icons.Filled.KeyboardArrowDown, contentDescription = null, modifier = Modifier.size(18.dp))
+            }
+        }
+        DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
+            Currencies.supported.forEach { code ->
+                DropdownMenuItem(
+                    text = { Text("${code.currencySymbol()}  $code", fontWeight = FontWeight.Medium) },
+                    onClick = {
+                        onSelect(code)
+                        expanded = false
+                    }
                 )
             }
         }
+    }
+}
+
+@Composable
+private fun KeypadButton(
+    label: String,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    isAccent: Boolean = false
+) {
+    val moneyColors = LocalMoneyColors.current
+    Surface(
+        color = if (isAccent) moneyColors.kazakhGoldContainer else moneyColors.warmPill,
+        shape = RoundedCornerShape(16.dp),
+        modifier = modifier
+            .height(52.dp)
+            .clip(RoundedCornerShape(16.dp))
+            .clickable(onClick = onClick)
+    ) {
+        Box(contentAlignment = Alignment.Center) {
+            Text(
+                text = label,
+                fontSize = if (label.length > 2) 16.sp else 20.sp,
+                fontWeight = FontWeight.Bold,
+                color = if (isAccent) moneyColors.kazakhGold else MaterialTheme.colorScheme.onSurface,
+                textAlign = TextAlign.Center
+            )
+        }
+    }
+}
+
+@Composable
+private fun KeypadActionButton(
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    content: @Composable () -> Unit
+) {
+    val moneyColors = LocalMoneyColors.current
+    Surface(
+        color = moneyColors.warmPill,
+        shape = RoundedCornerShape(16.dp),
+        modifier = modifier
+            .height(52.dp)
+            .clip(RoundedCornerShape(16.dp))
+            .clickable(onClick = onClick)
+    ) {
+        Box(contentAlignment = Alignment.Center) { content() }
     }
 }
 
@@ -437,32 +616,38 @@ private fun TypeSegmentItem(
     label: String,
     icon: ImageVector,
     selected: Boolean,
-    selectedColor: Color,
+    accentColor: Color,
     onClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
+    val moneyColors = LocalMoneyColors.current
+    val bg by animateColorAsState(
+        targetValue = if (selected) moneyColors.cardSurface else Color.Transparent,
+        label = "typeBg"
+    )
     Surface(
-        color = if (selected) selectedColor else Color.Transparent,
-        shape = RoundedCornerShape(14.dp),
-        modifier = modifier.clip(RoundedCornerShape(14.dp)).clickable(onClick = onClick)
+        color = bg,
+        shape = RoundedCornerShape(16.dp),
+        shadowElevation = if (selected) 2.dp else 0.dp,
+        modifier = modifier.clip(RoundedCornerShape(16.dp)).clickable(onClick = onClick)
     ) {
         Row(
-            modifier = Modifier.fillMaxWidth().padding(vertical = 12.dp),
+            modifier = Modifier.fillMaxWidth().padding(vertical = 11.dp),
             horizontalArrangement = Arrangement.Center,
             verticalAlignment = Alignment.CenterVertically
         ) {
             Icon(
                 imageVector = icon,
                 contentDescription = null,
-                tint = if (selected) Color.White else MaterialTheme.colorScheme.onSurfaceVariant,
+                tint = if (selected) accentColor else MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.size(18.dp)
             )
             Spacer(Modifier.width(6.dp))
             Text(
                 text = label,
                 style = MaterialTheme.typography.labelLarge,
-                fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
-                color = if (selected) Color.White else MaterialTheme.colorScheme.onSurfaceVariant
+                fontWeight = if (selected) FontWeight.ExtraBold else FontWeight.Medium,
+                color = if (selected) accentColor else MaterialTheme.colorScheme.onSurfaceVariant
             )
         }
     }

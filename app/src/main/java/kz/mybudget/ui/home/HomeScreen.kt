@@ -5,6 +5,7 @@ import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -20,6 +21,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -27,14 +29,11 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.filled.ArrowDownward
-import androidx.compose.material.icons.filled.ArrowUpward
 import androidx.compose.material.icons.filled.DeleteOutline
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.ExtendedFloatingActionButton
+import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -45,8 +44,6 @@ import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.SnackbarResult
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
-import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -58,7 +55,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -174,7 +172,6 @@ fun HomeRoute(
     val undoLabel = stringResource(R.string.home_undo)
 
     LaunchedEffect(viewModel) {
-        // Жаңа өшіру болса, ескі хабарлама кезек күтпей бірден ауысады
         viewModel.events.collectLatest { event ->
             if (event is HomeEvent.ShowUndoDelete) {
                 val res = snackbarHostState.showSnackbar(deletedMsg, undoLabel, duration = SnackbarDuration.Long)
@@ -186,7 +183,6 @@ fun HomeRoute(
     HomeScreen(uiState, snackbarHostState, onAddClick, onEditClick, viewModel::deleteTransaction)
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun HomeScreen(
     uiState: HomeUiState,
@@ -196,59 +192,26 @@ fun HomeScreen(
     onDeleteClick: (Transaction) -> Unit
 ) {
     val moneyColors = LocalMoneyColors.current
-    val activeCurrency = (uiState as? HomeUiState.Success)?.mainCurrency
+    val activeCurrency = (uiState as? HomeUiState.Success)?.mainCurrency ?: "KZT"
     var selectedFilter by rememberSaveable { mutableStateOf(HomeTxFilter.ALL) }
 
     Scaffold(
         containerColor = MaterialTheme.colorScheme.background,
-        topBar = {
-            TopAppBar(
-                colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = MaterialTheme.colorScheme.background
-                ),
-                title = {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        BarysAvatar(size = 40.dp)
-                        Spacer(Modifier.width(10.dp))
-                        Text(
-                            text = stringResource(R.string.app_name),
-                            style = MaterialTheme.typography.titleLarge,
-                            fontWeight = FontWeight.ExtraBold,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis
-                        )
-                    }
-                },
-                actions = {
-                    if (activeCurrency != null) {
-                        Surface(
-                            color = MaterialTheme.colorScheme.primaryContainer,
-                            shape = RoundedCornerShape(50),
-                            modifier = Modifier.padding(end = 16.dp)
-                        ) {
-                            Text(
-                                text = "$activeCurrency · ${activeCurrency.currencySymbol()}",
-                                style = MaterialTheme.typography.labelMedium,
-                                fontWeight = FontWeight.Bold,
-                                color = MaterialTheme.colorScheme.onPrimaryContainer,
-                                modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp)
-                            )
-                        }
-                    }
-                }
-            )
-        },
         snackbarHost = { SnackbarHost(snackbarHostState) },
         floatingActionButton = {
-            // Material 3 Expressive pill FAB
-            ExtendedFloatingActionButton(
+            FloatingActionButton(
                 onClick = onAddClick,
-                shape = RoundedCornerShape(20.dp),
+                shape = CircleShape,
                 containerColor = MaterialTheme.colorScheme.primary,
-                contentColor = MaterialTheme.colorScheme.onPrimary,
-                icon = { Icon(Icons.Filled.Add, contentDescription = stringResource(R.string.add_transaction)) },
-                text = { Text(stringResource(R.string.home_add_short), fontWeight = FontWeight.Bold) }
-            )
+                contentColor = Color.White,
+                modifier = Modifier.size(60.dp)
+            ) {
+                Icon(
+                    imageVector = Icons.Filled.Add,
+                    contentDescription = stringResource(R.string.add_transaction),
+                    modifier = Modifier.size(28.dp)
+                )
+            }
         }
     ) { padding ->
         when (uiState) {
@@ -263,12 +226,46 @@ fun HomeScreen(
                 }
 
                 LazyColumn(
-                    modifier = Modifier.fillMaxSize().padding(padding),
-                    contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 4.dp, bottom = 96.dp),
-                    verticalArrangement = Arrangement.spacedBy(12.dp)
+                    modifier = Modifier.fillMaxSize().padding(padding).statusBarsPadding(),
+                    contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 92.dp),
+                    verticalArrangement = Arrangement.spacedBy(14.dp)
                 ) {
+                    // Жылы сәлемдесу тақырыбы + Барыс аватары
+                    item(key = "top_header") {
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Column(Modifier.weight(1f)) {
+                                Text(
+                                    text = "${stringResource(R.string.home_section_tag)} · $activeCurrency (${activeCurrency.currencySymbol()})",
+                                    style = MaterialTheme.typography.labelSmall,
+                                    letterSpacing = 1.2.sp,
+                                    fontWeight = FontWeight.Bold,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                )
+                                Spacer(Modifier.height(2.dp))
+                                Text(
+                                    text = stringResource(R.string.app_name),
+                                    fontSize = 28.sp,
+                                    fontWeight = FontWeight.ExtraBold,
+                                    letterSpacing = (-0.5).sp,
+                                    color = MaterialTheme.colorScheme.onSurface
+                                )
+                            }
+                            BarysAvatar(size = 50.dp, borderColor = moneyColors.kazakhGold.copy(alpha = 0.6f))
+                        }
+                    }
+
+                    // Барыс кеңесі карточкасы (мөлдір фонды Барыс + жылы крем стиль)
+                    item(key = "barys_mood") {
+                        BarysMoodCard(income = uiState.income, expense = uiState.expense)
+                    }
+
+                    // Қараңғы эспрессо + алтын қазақша оюлы Баланс карточкасы
                     item(key = "balance") {
-                        HeroBalanceCard(
+                        EspressoBalanceCard(
                             balance = uiState.balance,
                             income = uiState.income,
                             expense = uiState.expense,
@@ -276,19 +273,34 @@ fun HomeScreen(
                         )
                     }
 
-                    // Барыс — ұлттық стильдегі қаржы кеңесшісі
-                    item(key = "barys_tip") {
-                        BarysTipBanner(
-                            income = uiState.income,
-                            expense = uiState.expense
-                        )
+                    // Кіріс және Шығыс қос карточкасы (қатар)
+                    item(key = "dual_stats") {
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.spacedBy(12.dp)
+                        ) {
+                            CozyStatCard(
+                                label = stringResource(R.string.home_income).uppercase(),
+                                amount = uiState.income.formatSignedMoney(TransactionType.INCOME, uiState.mainCurrency),
+                                dotColor = moneyColors.income,
+                                valueColor = moneyColors.income,
+                                modifier = Modifier.weight(1f)
+                            )
+                            CozyStatCard(
+                                label = stringResource(R.string.home_expense).uppercase(),
+                                amount = uiState.expense.formatSignedMoney(TransactionType.EXPENSE, uiState.mainCurrency),
+                                dotColor = moneyColors.expense,
+                                valueColor = moneyColors.expense,
+                                modifier = Modifier.weight(1f)
+                            )
+                        }
                     }
 
                     if (uiState.skippedCount > 0) {
                         item(key = "skipped") {
                             Surface(
                                 color = MaterialTheme.colorScheme.secondaryContainer,
-                                shape = RoundedCornerShape(16.dp)
+                                shape = RoundedCornerShape(18.dp)
                             ) {
                                 Row(
                                     modifier = Modifier.fillMaxWidth().padding(12.dp),
@@ -297,7 +309,7 @@ fun HomeScreen(
                                     Icon(
                                         imageVector = Icons.Filled.Info,
                                         contentDescription = null,
-                                        tint = MaterialTheme.colorScheme.secondary,
+                                        tint = moneyColors.kazakhGold,
                                         modifier = Modifier.size(18.dp)
                                     )
                                     Spacer(Modifier.width(8.dp))
@@ -311,29 +323,31 @@ fun HomeScreen(
                         }
                     }
 
-                    // Операциялар тақырыбы және Expenso/M3 Expressive жылдам сүзгісі
+                    // Операциялар тақырыбы және жылдам сүзгі
                     item(key = "header") {
                         Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                             Row(
-                                modifier = Modifier.fillMaxWidth().padding(top = 2.dp),
+                                modifier = Modifier.fillMaxWidth().padding(top = 4.dp),
                                 horizontalArrangement = Arrangement.SpaceBetween,
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
                                 Text(
-                                    text = stringResource(R.string.home_operations),
-                                    style = MaterialTheme.typography.titleMedium,
-                                    fontWeight = FontWeight.ExtraBold
+                                    text = stringResource(R.string.home_operations).uppercase(),
+                                    style = MaterialTheme.typography.labelMedium,
+                                    letterSpacing = 1.4.sp,
+                                    fontWeight = FontWeight.ExtraBold,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant
                                 )
                                 Surface(
-                                    color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.7f),
+                                    color = moneyColors.warmPill,
                                     shape = RoundedCornerShape(50)
                                 ) {
                                     Text(
                                         text = "${visibleItems.size}",
                                         style = MaterialTheme.typography.labelMedium,
                                         fontWeight = FontWeight.Bold,
-                                        color = MaterialTheme.colorScheme.onPrimaryContainer,
-                                        modifier = Modifier.padding(horizontal = 11.dp, vertical = 4.dp)
+                                        color = MaterialTheme.colorScheme.onSurface,
+                                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 4.dp)
                                     )
                                 }
                             }
@@ -349,11 +363,18 @@ fun HomeScreen(
 
                     if (visibleItems.isEmpty()) {
                         item(key = "empty") {
-                            EmptyView(
-                                title = stringResource(R.string.home_empty_title),
-                                text = stringResource(R.string.home_empty_text),
-                                modifier = Modifier.fillMaxWidth().height(210.dp)
-                            )
+                            Card(
+                                shape = RoundedCornerShape(26.dp),
+                                colors = CardDefaults.cardColors(containerColor = moneyColors.cardSurface),
+                                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+                                modifier = Modifier.fillMaxWidth()
+                            ) {
+                                EmptyView(
+                                    title = stringResource(R.string.home_empty_title),
+                                    text = stringResource(R.string.home_empty_text),
+                                    modifier = Modifier.fillMaxWidth().height(230.dp)
+                                )
+                            }
                         }
                     } else {
                         items(visibleItems, key = { it.id }) { tx ->
@@ -361,16 +382,15 @@ fun HomeScreen(
                             val categoryAccent = tx.category.accentColor()
                             Card(
                                 onClick = { onEditClick(tx.id) },
-                                shape = RoundedCornerShape(20.dp),
+                                shape = RoundedCornerShape(22.dp),
                                 colors = CardDefaults.cardColors(containerColor = moneyColors.cardSurface),
-                                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.6f)),
+                                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
                                 modifier = Modifier.fillMaxWidth()
                             ) {
                                 Row(
                                     modifier = Modifier.fillMaxWidth().padding(start = 10.dp, end = 4.dp, top = 12.dp, bottom = 12.dp),
                                     verticalAlignment = Alignment.CenterVertically
                                 ) {
-                                    // Rally стиліндегі санат түстік сызықшасы
                                     Box(
                                         modifier = Modifier
                                             .width(4.dp)
@@ -379,8 +399,8 @@ fun HomeScreen(
                                             .background(categoryAccent)
                                     )
                                     Spacer(Modifier.width(10.dp))
-                                    CategoryIconBadge(category = tx.category, size = 42.dp, iconSize = 21.dp)
-                                    Spacer(Modifier.width(11.dp))
+                                    CategoryIconBadge(category = tx.category, size = 42.dp, iconSize = 20.dp)
+                                    Spacer(Modifier.width(12.dp))
                                     Column(Modifier.weight(1f)) {
                                         Text(
                                             text = tx.category.label(),
@@ -427,62 +447,87 @@ fun HomeScreen(
     }
 }
 
-/** Expenso + Material 3 Expressive стиліндегі жылдам операция сүзгісі. */
+/** Барыс көмекшісінің көңіл-күйі мен кеңес карточкасы (фонсыз таза Барыс). */
 @Composable
-private fun HomeFilterPills(
-    selected: HomeTxFilter,
-    onSelect: (HomeTxFilter) -> Unit
-) {
-    Surface(
-        color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.85f),
-        shape = RoundedCornerShape(50),
+private fun BarysMoodCard(income: Double, expense: Double) {
+    val moneyColors = LocalMoneyColors.current
+    val (headline, subtitle) = when {
+        income <= 0.0 -> stringResource(R.string.home_barys_headline_welcome) to stringResource(R.string.home_barys_welcome)
+        else -> {
+            val spentPct = ((expense / income) * 100.0).roundToInt().coerceIn(0, 100)
+            val savedPct = (100 - spentPct).coerceAtLeast(0)
+            if (spentPct >= 75) {
+                stringResource(R.string.home_barys_headline_warn) to stringResource(R.string.home_barys_warn, spentPct)
+            } else {
+                stringResource(R.string.home_barys_headline_good) to stringResource(R.string.home_barys_good, savedPct)
+            }
+        }
+    }
+
+    Card(
+        shape = RoundedCornerShape(26.dp),
+        colors = CardDefaults.cardColors(containerColor = moneyColors.cardSurface),
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
         modifier = Modifier.fillMaxWidth()
     ) {
         Row(
-            modifier = Modifier.fillMaxWidth().padding(4.dp),
-            horizontalArrangement = Arrangement.spacedBy(4.dp)
+            modifier = Modifier.fillMaxWidth().padding(14.dp),
+            verticalAlignment = Alignment.CenterVertically
         ) {
-            val items = listOf(
-                HomeTxFilter.ALL to stringResource(R.string.home_filter_all),
-                HomeTxFilter.INCOME to stringResource(R.string.home_income),
-                HomeTxFilter.EXPENSE to stringResource(R.string.home_expense)
-            )
-            items.forEach { (filter, title) ->
-                val isSelected = selected == filter
-                val bgColor by animateColorAsState(
-                    targetValue = if (isSelected) MaterialTheme.colorScheme.primary else Color.Transparent,
-                    label = "filterBg"
+            // Тек Барыс (фонсыз, дөңгелек крем медальон ішінде)
+            Surface(
+                color = moneyColors.warmPill,
+                shape = CircleShape,
+                border = BorderStroke(1.5.dp, moneyColors.kazakhGold.copy(alpha = 0.45f)),
+                modifier = Modifier.size(76.dp)
+            ) {
+                Image(
+                    painter = painterResource(R.drawable.mascot_barys),
+                    contentDescription = null,
+                    contentScale = ContentScale.Fit,
+                    modifier = Modifier.fillMaxSize().padding(top = 4.dp)
                 )
-                val textColor by animateColorAsState(
-                    targetValue = if (isSelected) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurfaceVariant,
-                    label = "filterText"
-                )
-                Surface(
-                    color = bgColor,
-                    shape = RoundedCornerShape(50),
-                    modifier = Modifier
-                        .weight(1f)
-                        .clip(RoundedCornerShape(50))
-                        .clickable { onSelect(filter) }
-                ) {
+            }
+            Spacer(Modifier.width(14.dp))
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Surface(
+                        color = moneyColors.expense,
+                        shape = CircleShape,
+                        modifier = Modifier.size(20.dp)
+                    ) {
+                        Box(contentAlignment = Alignment.Center) {
+                            Text("KZ", fontSize = 8.sp, fontWeight = FontWeight.ExtraBold, color = Color.White)
+                        }
+                    }
+                    Spacer(Modifier.width(7.dp))
                     Text(
-                        text = title,
-                        style = MaterialTheme.typography.labelLarge,
-                        fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium,
-                        color = textColor,
-                        textAlign = TextAlign.Center,
-                        maxLines = 1,
-                        modifier = Modifier.padding(vertical = 8.dp)
+                        text = stringResource(R.string.home_barys_title).uppercase(),
+                        style = MaterialTheme.typography.labelSmall,
+                        letterSpacing = 1.sp,
+                        fontWeight = FontWeight.ExtraBold,
+                        color = moneyColors.expense
                     )
                 }
+                Text(
+                    text = headline,
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.ExtraBold,
+                    color = MaterialTheme.colorScheme.onSurface
+                )
+                Text(
+                    text = subtitle,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
             }
         }
     }
 }
 
-/** Басты градиентті финтех баланс карточкасы (Rally бюджет индикаторымен, Canvas-сыз). */
+/** Эспрессо түсті ұлттық оюлы баланс карточкасы. */
 @Composable
-private fun HeroBalanceCard(
+private fun EspressoBalanceCard(
     balance: Double,
     income: Double,
     expense: Double,
@@ -500,8 +545,8 @@ private fun HeroBalanceCard(
 
     Surface(
         shape = RoundedCornerShape(28.dp),
-        border = BorderStroke(1.2.dp, Color(0xFFF5C542).copy(alpha = 0.45f)),
-        shadowElevation = 8.dp,
+        border = BorderStroke(1.dp, Color(0xFFF5C542).copy(alpha = 0.35f)),
+        shadowElevation = 6.dp,
         modifier = Modifier.fillMaxWidth()
     ) {
         Box(
@@ -510,228 +555,178 @@ private fun HeroBalanceCard(
                 .background(moneyColors.heroBrush)
                 .clip(RoundedCornerShape(28.dp))
         ) {
-            // Ұлттық «Қошқар мүйіз» ою-өрнегі фоны (алтын реңк)
             KazakhOyuWatermark(
                 modifier = Modifier
                     .align(Alignment.TopEnd)
-                    .offset(x = 18.dp, y = (-12).dp)
-                    .size(138.dp),
+                    .offset(x = 16.dp, y = (-10).dp)
+                    .size(128.dp),
                 alpha = 0.22f
-            )
-            KazakhOyuWatermark(
-                modifier = Modifier
-                    .align(Alignment.BottomStart)
-                    .offset(x = (-24).dp, y = 26.dp)
-                    .size(100.dp),
-                alpha = 0.14f
             )
 
             Column(modifier = Modifier.fillMaxWidth()) {
-                Column(modifier = Modifier.fillMaxWidth().padding(start = 20.dp, end = 20.dp, top = 18.dp, bottom = 14.dp)) {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
+                Column(modifier = Modifier.fillMaxWidth().padding(start = 20.dp, end = 20.dp, top = 18.dp, bottom = 12.dp)) {
                     Text(
-                        text = stringResource(R.string.home_balance_label),
-                        style = MaterialTheme.typography.labelLarge,
-                        color = Color.White.copy(alpha = 0.82f)
+                        text = stringResource(R.string.home_balance_label).uppercase(),
+                        style = MaterialTheme.typography.labelSmall,
+                        letterSpacing = 1.4.sp,
+                        fontWeight = FontWeight.Bold,
+                        color = Color(0xFFF5C542)
                     )
-                    Surface(
-                        color = Color.White.copy(alpha = 0.16f),
-                        shape = RoundedCornerShape(50)
-                    ) {
-                        Text(
-                            text = currency,
-                            style = MaterialTheme.typography.labelSmall,
-                            fontWeight = FontWeight.Bold,
-                            color = Color.White,
-                            modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp)
-                        )
-                    }
-                }
-
-                Spacer(Modifier.height(6.dp))
-
-                Text(
-                    text = balance.formatMoney(currency),
-                    fontSize = 32.sp,
-                    lineHeight = 38.sp,
-                    fontWeight = FontWeight.ExtraBold,
-                    letterSpacing = (-0.5).sp,
-                    color = Color.White,
-                    style = MaterialTheme.typography.headlineLarge.copy(fontFeatureSettings = "tnum"),
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis
-                )
-
-                // Rally стиліндегі жинақ / шығыс қатынасының индикаторы
-                if (income > 0.0) {
-                    Spacer(Modifier.height(14.dp))
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceBetween
-                    ) {
-                        Text(
-                            text = stringResource(R.string.home_spent_ratio, spentPct),
-                            style = MaterialTheme.typography.labelSmall,
-                            color = Color.White.copy(alpha = 0.82f)
-                        )
-                        Text(
-                            text = stringResource(R.string.home_saved_ratio, savedPct),
-                            style = MaterialTheme.typography.labelSmall,
-                            fontWeight = FontWeight.Bold,
-                            color = Color(0xFF6EE7B7)
-                        )
-                    }
                     Spacer(Modifier.height(6.dp))
-                    Box(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .height(7.dp)
-                            .clip(RoundedCornerShape(50))
-                            .background(Color.White.copy(alpha = 0.2f))
-                    ) {
+                    Text(
+                        text = balance.formatMoney(currency),
+                        fontSize = 32.sp,
+                        lineHeight = 38.sp,
+                        fontWeight = FontWeight.ExtraBold,
+                        letterSpacing = (-0.5).sp,
+                        color = Color.White,
+                        style = MaterialTheme.typography.headlineLarge.copy(fontFeatureSettings = "tnum"),
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
+                    )
+
+                    if (income > 0.0) {
+                        Spacer(Modifier.height(14.dp))
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.SpaceBetween
+                        ) {
+                            Text(
+                                text = stringResource(R.string.home_spent_ratio, spentPct),
+                                style = MaterialTheme.typography.labelSmall,
+                                color = Color.White.copy(alpha = 0.78f)
+                            )
+                            Text(
+                                text = stringResource(R.string.home_saved_ratio, savedPct),
+                                style = MaterialTheme.typography.labelSmall,
+                                fontWeight = FontWeight.Bold,
+                                color = Color(0xFFF5C542)
+                            )
+                        }
+                        Spacer(Modifier.height(6.dp))
                         Box(
                             modifier = Modifier
-                                .fillMaxWidth(animatedSpent.coerceAtLeast(0.03f))
-                                .fillMaxHeight()
+                                .fillMaxWidth()
+                                .height(7.dp)
                                 .clip(RoundedCornerShape(50))
-                                .background(
-                                    if (spentPct >= 85) Color(0xFFFCA5A5) else Color(0xFF6EE7B7)
-                                )
-                        )
+                                .background(Color.White.copy(alpha = 0.16f))
+                        ) {
+                            Box(
+                                modifier = Modifier
+                                    .fillMaxWidth(animatedSpent.coerceAtLeast(0.03f))
+                                    .fillMaxHeight()
+                                    .clip(RoundedCornerShape(50))
+                                    .background(if (spentPct >= 85) Color(0xFFF28474) else Color(0xFFF5C542))
+                            )
+                        }
                     }
                 }
-
-                Spacer(Modifier.height(16.dp))
-
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(10.dp)
-                ) {
-                    HeroStatTile(
-                        label = stringResource(R.string.home_income),
-                        value = income.formatSignedMoney(TransactionType.INCOME, currency),
-                        icon = Icons.Filled.ArrowDownward,
-                        iconTint = Color(0xFF6EE7B7),
-                        modifier = Modifier.weight(1f)
-                    )
-                    HeroStatTile(
-                        label = stringResource(R.string.home_expense),
-                        value = expense.formatSignedMoney(TransactionType.EXPENSE, currency),
-                        icon = Icons.Filled.ArrowUpward,
-                        iconTint = Color(0xFFFCA5A5),
-                        modifier = Modifier.weight(1f)
-                    )
-                }
-                }
-                // Төменгі алтын ою-өрнек жиектемесі
                 KazakhOyuStrip(
                     modifier = Modifier.padding(horizontal = 14.dp, vertical = 6.dp),
-                    alpha = 0.65f
+                    alpha = 0.62f
                 )
             }
         }
     }
 }
 
-/** Басты экрандағы Барыс көмекшісінің қысқаша қаржылық кеңесі. */
+/** Ақ түсті Кіріс / Шығыс қос карточкасы. */
 @Composable
-private fun BarysTipBanner(
-    income: Double,
-    expense: Double
-) {
-    val moneyColors = LocalMoneyColors.current
-    val tipText = when {
-        income <= 0.0 -> stringResource(R.string.home_barys_welcome)
-        else -> {
-            val spentPct = ((expense / income) * 100.0).roundToInt().coerceIn(0, 100)
-            val savedPct = (100 - spentPct).coerceAtLeast(0)
-            if (spentPct >= 75) stringResource(R.string.home_barys_warn, spentPct)
-            else stringResource(R.string.home_barys_good, savedPct)
-        }
-    }
-
-    Card(
-        shape = RoundedCornerShape(20.dp),
-        colors = CardDefaults.cardColors(containerColor = moneyColors.kazakhGoldContainer),
-        border = BorderStroke(1.dp, moneyColors.kazakhGold.copy(alpha = 0.45f)),
-        modifier = Modifier.fillMaxWidth()
-    ) {
-        Row(
-            modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 10.dp),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            BarysAvatar(size = 46.dp, borderColor = moneyColors.kazakhGold)
-            Spacer(Modifier.width(12.dp))
-            Column(Modifier.weight(1f)) {
-                Text(
-                    text = stringResource(R.string.home_barys_title),
-                    style = MaterialTheme.typography.labelMedium,
-                    fontWeight = FontWeight.ExtraBold,
-                    color = moneyColors.kazakhGold
-                )
-                Text(
-                    text = tipText,
-                    style = MaterialTheme.typography.bodySmall,
-                    fontWeight = FontWeight.Medium,
-                    color = MaterialTheme.colorScheme.onSurface
-                )
-            }
-        }
-    }
-}
-
-@Composable
-private fun HeroStatTile(
+private fun CozyStatCard(
     label: String,
-    value: String,
-    icon: ImageVector,
-    iconTint: Color,
+    amount: String,
+    dotColor: Color,
+    valueColor: Color,
     modifier: Modifier = Modifier
 ) {
-    Surface(
-        color = Color.White.copy(alpha = 0.14f),
-        shape = RoundedCornerShape(18.dp),
-        border = BorderStroke(0.75.dp, Color.White.copy(alpha = 0.18f)),
+    val moneyColors = LocalMoneyColors.current
+    Card(
+        shape = RoundedCornerShape(24.dp),
+        colors = CardDefaults.cardColors(containerColor = moneyColors.cardSurface),
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
         modifier = modifier
     ) {
-        Row(
-            modifier = Modifier.padding(horizontal = 10.dp, vertical = 10.dp),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Surface(
-                color = iconTint.copy(alpha = 0.22f),
-                shape = CircleShape,
-                modifier = Modifier.size(30.dp)
-            ) {
-                Box(contentAlignment = Alignment.Center) {
-                    Icon(
-                        imageVector = icon,
-                        contentDescription = null,
-                        tint = iconTint,
-                        modifier = Modifier.size(16.dp)
-                    )
-                }
-            }
-            Spacer(Modifier.width(8.dp))
-            Column(Modifier.weight(1f)) {
+        Column(modifier = Modifier.fillMaxWidth().padding(16.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Box(
+                    modifier = Modifier
+                        .size(8.dp)
+                        .clip(CircleShape)
+                        .background(dotColor)
+                )
+                Spacer(Modifier.width(7.dp))
                 Text(
                     text = label,
                     style = MaterialTheme.typography.labelSmall,
-                    color = Color.White.copy(alpha = 0.78f),
+                    letterSpacing = 1.2.sp,
+                    fontWeight = FontWeight.Bold,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                     maxLines = 1
                 )
-                Text(
-                    text = value,
-                    style = MaterialTheme.typography.bodyMedium.copy(fontFeatureSettings = "tnum"),
-                    fontWeight = FontWeight.Bold,
-                    color = Color.White,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis
+            }
+            Spacer(Modifier.height(8.dp))
+            Text(
+                text = amount,
+                style = MaterialTheme.typography.titleMedium.copy(fontFeatureSettings = "tnum"),
+                fontWeight = FontWeight.ExtraBold,
+                color = valueColor,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
+            )
+        }
+    }
+}
+
+/** Жылы крем-беж фонды ақ белсенді капсула сүзгісі. */
+@Composable
+private fun HomeFilterPills(
+    selected: HomeTxFilter,
+    onSelect: (HomeTxFilter) -> Unit
+) {
+    val moneyColors = LocalMoneyColors.current
+    Surface(
+        color = moneyColors.warmPill,
+        shape = RoundedCornerShape(18.dp),
+        modifier = Modifier.fillMaxWidth()
+    ) {
+        Row(
+            modifier = Modifier.fillMaxWidth().padding(4.dp),
+            horizontalArrangement = Arrangement.spacedBy(4.dp)
+        ) {
+            val items = listOf(
+                HomeTxFilter.ALL to stringResource(R.string.home_filter_all),
+                HomeTxFilter.INCOME to stringResource(R.string.home_income),
+                HomeTxFilter.EXPENSE to stringResource(R.string.home_expense)
+            )
+            items.forEach { (filter, title) ->
+                val isSelected = selected == filter
+                val bgColor by animateColorAsState(
+                    targetValue = if (isSelected) moneyColors.cardSurface else Color.Transparent,
+                    label = "filterBg"
                 )
+                val textColor by animateColorAsState(
+                    targetValue = if (isSelected) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant,
+                    label = "filterText"
+                )
+                Surface(
+                    color = bgColor,
+                    shape = RoundedCornerShape(14.dp),
+                    shadowElevation = if (isSelected) 1.dp else 0.dp,
+                    modifier = Modifier
+                        .weight(1f)
+                        .clip(RoundedCornerShape(14.dp))
+                        .clickable { onSelect(filter) }
+                ) {
+                    Text(
+                        text = title,
+                        style = MaterialTheme.typography.labelLarge,
+                        fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium,
+                        color = textColor,
+                        textAlign = TextAlign.Center,
+                        maxLines = 1,
+                        modifier = Modifier.padding(vertical = 8.dp)
+                    )
+                }
             }
         }
     }
