@@ -1,6 +1,8 @@
 package kz.mybudget.ui.components
 
 import android.content.res.Configuration
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -20,7 +22,6 @@ import androidx.compose.material.icons.filled.CardGiftcard
 import androidx.compose.material.icons.filled.CloudOff
 import androidx.compose.material.icons.filled.DirectionsBus
 import androidx.compose.material.icons.filled.Home
-import androidx.compose.material.icons.filled.Inbox
 import androidx.compose.material.icons.filled.LocalHospital
 import androidx.compose.material.icons.filled.MoreHoriz
 import androidx.compose.material.icons.filled.Movie
@@ -48,8 +49,13 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -140,20 +146,7 @@ fun EmptyView(title: String, text: String, modifier: Modifier = Modifier) {
         verticalArrangement = Arrangement.Center,
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
-        Surface(
-            color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.6f),
-            shape = CircleShape,
-            modifier = Modifier.size(68.dp)
-        ) {
-            Box(contentAlignment = Alignment.Center) {
-                Icon(
-                    imageVector = Icons.Filled.Inbox,
-                    contentDescription = null,
-                    tint = MaterialTheme.colorScheme.primary,
-                    modifier = Modifier.size(32.dp)
-                )
-            }
-        }
+        BarysAvatar(size = 82.dp)
         Spacer(modifier = Modifier.height(14.dp))
         Text(
             text = title,
@@ -169,6 +162,59 @@ fun EmptyView(title: String, text: String, modifier: Modifier = Modifier) {
             textAlign = TextAlign.Center
         )
     }
+}
+
+/** Ұлттық нақыштағы Барыс маскотының дөңгелек аватары (алтын жиекпен). */
+@Composable
+fun BarysAvatar(
+    modifier: Modifier = Modifier,
+    size: Dp = 44.dp,
+    borderColor: Color = Color(0xFFF5C542)
+) {
+    Surface(
+        shape = CircleShape,
+        border = BorderStroke(2.dp, borderColor),
+        shadowElevation = 2.dp,
+        modifier = modifier.size(size)
+    ) {
+        Image(
+            painter = painterResource(R.drawable.mascot_barys),
+            contentDescription = null,
+            contentScale = ContentScale.Crop,
+            modifier = Modifier.fillMaxSize().clip(CircleShape)
+        )
+    }
+}
+
+/** Карточка фонына қойылатын қазақша «Қошқар мүйіз» ою-өрнегі. */
+@Composable
+fun KazakhOyuWatermark(
+    modifier: Modifier = Modifier,
+    tint: Color = Color(0xFFF5C542),
+    alpha: Float = 0.22f
+) {
+    Image(
+        painter = painterResource(R.drawable.ic_kazakh_oyu),
+        contentDescription = null,
+        colorFilter = ColorFilter.tint(tint),
+        modifier = modifier.alpha(alpha)
+    )
+}
+
+/** Карточка жиегін әрлейтін көлденең қазақша ою жолағы. */
+@Composable
+fun KazakhOyuStrip(
+    modifier: Modifier = Modifier,
+    tint: Color = Color(0xFFF5C542),
+    alpha: Float = 0.55f
+) {
+    Image(
+        painter = painterResource(R.drawable.ic_kazakh_oyu_strip),
+        contentDescription = null,
+        contentScale = ContentScale.FillWidth,
+        colorFilter = ColorFilter.tint(tint),
+        modifier = modifier.fillMaxWidth().height(16.dp).alpha(alpha)
+    )
 }
 
 /** Санатқа арналған түсті белгіше контейнері. */

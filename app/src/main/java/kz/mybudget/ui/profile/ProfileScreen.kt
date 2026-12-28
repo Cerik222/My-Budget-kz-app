@@ -2,6 +2,7 @@ package kz.mybudget.ui.profile
 
 import android.content.res.Configuration
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -46,7 +47,10 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
@@ -65,6 +69,8 @@ import kz.mybudget.R
 import kz.mybudget.data.repository.SettingsRepository
 import kz.mybudget.ui.AppViewModelProvider
 import kz.mybudget.ui.components.CurrencyPicker
+import kz.mybudget.ui.components.KazakhOyuStrip
+import kz.mybudget.ui.components.KazakhOyuWatermark
 import kz.mybudget.ui.theme.LocalMoneyColors
 import kz.mybudget.ui.theme.MyBudgetTheme
 import kz.mybudget.util.currencySymbol
@@ -159,63 +165,117 @@ fun ProfileScreen(
                 .padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
-            // Профильдің градиентті бас карточкасы
+            // Профильдің ұлттық оюлы градиент бас карточкасы
             Surface(
                 shape = RoundedCornerShape(26.dp),
+                border = BorderStroke(1.2.dp, Color(0xFFF5C542).copy(alpha = 0.45f)),
                 shadowElevation = 4.dp,
                 modifier = Modifier.fillMaxWidth()
             ) {
-                Row(
+                Box(
                     modifier = Modifier
                         .fillMaxWidth()
                         .background(moneyColors.heroBrush)
-                        .padding(20.dp),
-                    verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Surface(
-                        color = Color.White.copy(alpha = 0.2f),
-                        shape = CircleShape,
-                        border = BorderStroke(1.5.dp, Color.White.copy(alpha = 0.45f)),
-                        modifier = Modifier.size(62.dp)
-                    ) {
-                        Box(contentAlignment = Alignment.Center) {
-                            if (initial != null) {
+                    KazakhOyuWatermark(
+                        modifier = Modifier
+                            .align(Alignment.TopEnd)
+                            .size(116.dp),
+                        alpha = 0.22f
+                    )
+                    Column(modifier = Modifier.fillMaxWidth()) {
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(start = 20.dp, end = 20.dp, top = 18.dp, bottom = 12.dp),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Surface(
+                                color = Color.White.copy(alpha = 0.2f),
+                                shape = CircleShape,
+                                border = BorderStroke(2.dp, Color(0xFFF5C542)),
+                                modifier = Modifier.size(64.dp)
+                            ) {
+                                Box(contentAlignment = Alignment.Center) {
+                                    if (initial != null) {
+                                        Text(
+                                            text = initial,
+                                            fontSize = 26.sp,
+                                            fontWeight = FontWeight.ExtraBold,
+                                            color = Color.White
+                                        )
+                                    } else {
+                                        Icon(
+                                            imageVector = Icons.Filled.Person,
+                                            contentDescription = null,
+                                            tint = Color.White,
+                                            modifier = Modifier.size(30.dp)
+                                        )
+                                    }
+                                }
+                            }
+                            Spacer(Modifier.width(16.dp))
+                            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                                 Text(
-                                    text = initial,
-                                    fontSize = 26.sp,
+                                    text = displayName,
+                                    style = MaterialTheme.typography.titleLarge,
                                     fontWeight = FontWeight.ExtraBold,
                                     color = Color.White
                                 )
-                            } else {
-                                Icon(
-                                    imageVector = Icons.Filled.Person,
-                                    contentDescription = null,
-                                    tint = Color.White,
-                                    modifier = Modifier.size(30.dp)
-                                )
+                                Surface(
+                                    color = Color.White.copy(alpha = 0.16f),
+                                    shape = RoundedCornerShape(10.dp)
+                                ) {
+                                    Text(
+                                        text = "${stringResource(R.string.profile_main_currency)}: $mainCurrency (${mainCurrency.currencySymbol()})",
+                                        style = MaterialTheme.typography.labelMedium,
+                                        fontWeight = FontWeight.SemiBold,
+                                        color = Color.White,
+                                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp)
+                                    )
+                                }
                             }
                         }
-                    }
-                    Spacer(Modifier.width(16.dp))
-                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                        Text(
-                            text = displayName,
-                            style = MaterialTheme.typography.titleLarge,
-                            fontWeight = FontWeight.ExtraBold,
-                            color = Color.White
+                        KazakhOyuStrip(
+                            modifier = Modifier.padding(horizontal = 14.dp, vertical = 6.dp),
+                            alpha = 0.65f
                         )
-                        Surface(
-                            color = Color.White.copy(alpha = 0.16f),
-                            shape = RoundedCornerShape(10.dp)
-                        ) {
-                            Text(
-                                text = "${stringResource(R.string.profile_main_currency)}: $mainCurrency (${mainCurrency.currencySymbol()})",
-                                style = MaterialTheme.typography.labelMedium,
-                                fontWeight = FontWeight.SemiBold,
-                                color = Color.White,
-                                modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp)
-                            )
-                        }
+                    }
+                }
+            }
+
+            // Ұлттық маскоттар (Барыс пен Қозы) карточкасы
+            Card(
+                shape = RoundedCornerShape(22.dp),
+                colors = CardDefaults.cardColors(containerColor = moneyColors.kazakhGoldContainer),
+                border = BorderStroke(1.dp, moneyColors.kazakhGold.copy(alpha = 0.45f)),
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Row(
+                    modifier = Modifier.fillMaxWidth().padding(14.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Image(
+                        painter = painterResource(R.drawable.mascot_kazakh_duo),
+                        contentDescription = null,
+                        contentScale = ContentScale.Crop,
+                        modifier = Modifier
+                            .size(86.dp)
+                            .clip(RoundedCornerShape(18.dp))
+                    )
+                    Spacer(Modifier.width(14.dp))
+                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                        Text(
+                            text = stringResource(R.string.profile_mascot_title),
+                            style = MaterialTheme.typography.titleSmall,
+                            fontWeight = FontWeight.ExtraBold,
+                            color = MaterialTheme.colorScheme.onSurface
+                        )
+                        Text(
+                            text = stringResource(R.string.profile_mascot_subtitle),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
                     }
                 }
             }

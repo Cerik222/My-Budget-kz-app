@@ -88,6 +88,7 @@ import kz.mybudget.ui.AppViewModelProvider
 import kz.mybudget.ui.components.CurrencyPicker
 import kz.mybudget.ui.components.EmptyView
 import kz.mybudget.ui.components.ErrorView
+import kz.mybudget.ui.components.KazakhOyuStrip
 import kz.mybudget.ui.components.LoadingView
 import kz.mybudget.ui.components.message
 import kz.mybudget.ui.theme.LocalMoneyColors
@@ -335,13 +336,14 @@ fun RatesScreen(
                                 Card(
                                     shape = RoundedCornerShape(24.dp),
                                     colors = CardDefaults.cardColors(containerColor = moneyColors.cardSurface),
-                                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.65f)),
+                                    border = BorderStroke(1.dp, moneyColors.kazakhGold.copy(alpha = 0.45f)),
                                     modifier = Modifier.fillMaxWidth()
                                 ) {
                                     Column(
                                         modifier = Modifier.padding(16.dp),
                                         verticalArrangement = Arrangement.spacedBy(12.dp)
                                     ) {
+                                        KazakhOyuStrip(tint = moneyColors.kazakhGold, alpha = 0.55f)
                                         Row(verticalAlignment = Alignment.CenterVertically) {
                                             Surface(
                                                 color = MaterialTheme.colorScheme.primaryContainer,

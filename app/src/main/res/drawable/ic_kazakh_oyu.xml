@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Дәстүрлі қазақ ою-өрнегі («Қошқар мүйіз» медальоны) -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="120dp"
+    android:height="120dp"
+    android:viewportWidth="120"
+    android:viewportHeight="120">
+
+    <!-- Сыртқы ромб жиегі -->
+    <path
+        android:pathData="M60,8 L112,60 L60,112 L8,60 Z"
+        android:strokeWidth="2.4"
+        android:strokeColor="#F5C542"
+        android:fillColor="#00000000" />
+
+    <!-- Жоғарғы қошқар мүйіз өрнегі -->
+    <path
+        android:pathData="M60,52 C60,36 46,24 34,28 C25,31 24,42 32,45 C37,47 41,43 40,38 C39,34 35,34 34,37 M60,52 C60,36 74,24 86,28 C95,31 96,42 88,45 C83,47 79,43 80,38 C81,34 85,34 86,37"
+        android:strokeWidth="4.2"
+        android:strokeColor="#F5C542"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:fillColor="#00000000" />
+
+    <!-- Төменгі айналы қошқар мүйіз өрнегі -->
+    <path
+        android:pathData="M60,68 C60,84 46,96 34,92 C25,89 24,78 32,75 C37,73 41,77 40,82 C39,86 35,86 34,83 M60,68 C60,84 74,96 86,92 C95,89 96,78 88,75 C83,73 79,77 80,82 C81,86 85,86 86,83"
+        android:strokeWidth="4.2"
+        android:strokeColor="#F5C542"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:fillColor="#00000000" />
+
+    <!-- Орталық гүл түйіні (төртқұлақ) -->
+    <path
+        android:pathData="M60,46 L68,60 L60,74 L52,60 Z"
+        android:fillColor="#F5C542" />
+    <path
+        android:pathData="M46,60 L60,53 L74,60 L60,67 Z"
+        android:fillColor="#F5C542" />
+
+    <!-- Бұрыштық нүктелер -->
+    <path
+        android:pathData="M60,16 L64,21 L60,26 L56,21 Z"
+        android:fillColor="#F5C542" />
+    <path
+        android:pathData="M60,94 L64,99 L60,104 L56,99 Z"
+        android:fillColor="#F5C542" />
+    <path
+        android:pathData="M16,60 L21,56 L26,60 L21,64 Z"
+        android:fillColor="#F5C542" />
+    <path
+        android:pathData="M94,60 L99,56 L104,60 L99,64 Z"
+        android:fillColor="#F5C542" />
+</vector>

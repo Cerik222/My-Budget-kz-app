@@ -1,0 +1,86 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Көлденең қазақша ою-өрнек жолағы (қайталанатын «Қошқар мүйіз» жиектемесі) -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="320dp"
+    android:height="24dp"
+    android:viewportWidth="320"
+    android:viewportHeight="24">
+
+    <!-- Жоғарғы және төменгі жіңішке алтын жиек -->
+    <path
+        android:pathData="M0,2 L320,2 M0,22 L320,22"
+        android:strokeWidth="1.0"
+        android:strokeColor="#F5C542"
+        android:strokeAlpha="0.55" />
+
+    <!-- 1-буын (x = 20) -->
+    <path
+        android:pathData="M20,18 C20,10 13,5 7,7 C3,9 3,14 7,15 C10,16 12,13 11,11 M20,18 C20,10 27,5 33,7 C37,9 37,14 33,15 C30,16 28,13 29,11"
+        android:strokeWidth="2.0"
+        android:strokeColor="#F5C542"
+        android:strokeLineCap="round"
+        android:fillColor="#00000000" />
+    <path android:pathData="M40,9 L43,12 L40,15 L37,12 Z" android:fillColor="#F5C542" />
+
+    <!-- 2-буын (x = 60) -->
+    <path
+        android:pathData="M60,18 C60,10 53,5 47,7 C43,9 43,14 47,15 C50,16 52,13 51,11 M60,18 C60,10 67,5 73,7 C77,9 77,14 73,15 C70,16 68,13 69,11"
+        android:strokeWidth="2.0"
+        android:strokeColor="#F5C542"
+        android:strokeLineCap="round"
+        android:fillColor="#00000000" />
+    <path android:pathData="M80,9 L83,12 L80,15 L77,12 Z" android:fillColor="#F5C542" />
+
+    <!-- 3-буын (x = 100) -->
+    <path
+        android:pathData="M100,18 C100,10 93,5 87,7 C83,9 83,14 87,15 C90,16 92,13 91,11 M100,18 C100,10 107,5 113,7 C117,9 117,14 113,15 C110,16 108,13 109,11"
+        android:strokeWidth="2.0"
+        android:strokeColor="#F5C542"
+        android:strokeLineCap="round"
+        android:fillColor="#00000000" />
+    <path android:pathData="M120,9 L123,12 L120,15 L117,12 Z" android:fillColor="#F5C542" />
+
+    <!-- 4-буын (x = 140) -->
+    <path
+        android:pathData="M140,18 C140,10 133,5 127,7 C123,9 123,14 127,15 C130,16 132,13 131,11 M140,18 C140,10 147,5 153,7 C157,9 157,14 153,15 C150,16 148,13 149,11"
+        android:strokeWidth="2.0"
+        android:strokeColor="#F5C542"
+        android:strokeLineCap="round"
+        android:fillColor="#00000000" />
+    <path android:pathData="M160,9 L163,12 L160,15 L157,12 Z" android:fillColor="#F5C542" />
+
+    <!-- 5-буын (x = 180) -->
+    <path
+        android:pathData="M180,18 C180,10 173,5 167,7 C163,9 163,14 167,15 C170,16 172,13 171,11 M180,18 C180,10 187,5 193,7 C197,9 197,14 193,15 C190,16 188,13 189,11"
+        android:strokeWidth="2.0"
+        android:strokeColor="#F5C542"
+        android:strokeLineCap="round"
+        android:fillColor="#00000000" />
+    <path android:pathData="M200,9 L203,12 L200,15 L197,12 Z" android:fillColor="#F5C542" />
+
+    <!-- 6-буын (x = 220) -->
+    <path
+        android:pathData="M220,18 C220,10 213,5 207,7 C203,9 203,14 207,15 C210,16 212,13 211,11 M220,18 C220,10 227,5 233,7 C237,9 237,14 233,15 C230,16 228,13 229,11"
+        android:strokeWidth="2.0"
+        android:strokeColor="#F5C542"
+        android:strokeLineCap="round"
+        android:fillColor="#00000000" />
+    <path android:pathData="M240,9 L243,12 L240,15 L237,12 Z" android:fillColor="#F5C542" />
+
+    <!-- 7-буын (x = 260) -->
+    <path
+        android:pathData="M260,18 C260,10 253,5 247,7 C243,9 243,14 247,15 C250,16 252,13 251,11 M260,18 C260,10 267,5 273,7 C277,9 277,14 273,15 C270,16 268,13 269,11"
+        android:strokeWidth="2.0"
+        android:strokeColor="#F5C542"
+        android:strokeLineCap="round"
+        android:fillColor="#00000000" />
+    <path android:pathData="M280,9 L283,12 L280,15 L277,12 Z" android:fillColor="#F5C542" />
+
+    <!-- 8-буын (x = 300) -->
+    <path
+        android:pathData="M300,18 C300,10 293,5 287,7 C283,9 283,14 287,15 C290,16 292,13 291,11 M300,18 C300,10 307,5 313,7 C317,9 317,14 313,15 C310,16 308,13 309,11"
+        android:strokeWidth="2.0"
+        android:strokeColor="#F5C542"
+        android:strokeLineCap="round"
+        android:fillColor="#00000000" />
+</vector>

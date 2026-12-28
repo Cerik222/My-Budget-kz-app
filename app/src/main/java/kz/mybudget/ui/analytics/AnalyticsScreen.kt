@@ -81,8 +81,11 @@ import kz.mybudget.domain.CurrencyConverter
 import kz.mybudget.domain.Period
 import kz.mybudget.domain.model.Category
 import kz.mybudget.ui.AppViewModelProvider
+import kz.mybudget.ui.components.BarysAvatar
 import kz.mybudget.ui.components.CategoryIconBadge
 import kz.mybudget.ui.components.EmptyView
+import kz.mybudget.ui.components.KazakhOyuStrip
+import kz.mybudget.ui.components.KazakhOyuWatermark
 import kz.mybudget.ui.components.LoadingView
 import kz.mybudget.ui.components.accentColor
 import kz.mybudget.ui.components.icon
@@ -198,19 +201,27 @@ fun AnalyticsScreen(
                         contentPadding = PaddingValues(16.dp),
                         verticalArrangement = Arrangement.spacedBy(14.dp)
                     ) {
-                        // Негізгі қорытынды карточкасы
+                        // Негізгі қорытынды карточкасы (ұлттық алтын ою-өрнекпен)
                         item(key = "summary") {
                             Surface(
                                 shape = RoundedCornerShape(26.dp),
+                                border = BorderStroke(1.2.dp, Color(0xFFF5C542).copy(alpha = 0.45f)),
                                 shadowElevation = 4.dp,
                                 modifier = Modifier.fillMaxWidth()
                             ) {
-                                Column(
+                                Box(
                                     modifier = Modifier
                                         .fillMaxWidth()
                                         .background(moneyColors.heroBrush)
-                                        .padding(20.dp)
                                 ) {
+                                    KazakhOyuWatermark(
+                                        modifier = Modifier
+                                            .align(Alignment.TopEnd)
+                                            .size(120.dp),
+                                        alpha = 0.2f
+                                    )
+                                    Column(modifier = Modifier.fillMaxWidth()) {
+                                        Column(modifier = Modifier.fillMaxWidth().padding(start = 20.dp, end = 20.dp, top = 18.dp, bottom = 12.dp)) {
                                     Text(
                                         text = stringResource(R.string.analytics_balance),
                                         style = MaterialTheme.typography.labelLarge,
@@ -277,6 +288,12 @@ fun AnalyticsScreen(
                                                 )
                                             }
                                         }
+                                    }
+                                        }
+                                        KazakhOyuStrip(
+                                            modifier = Modifier.padding(horizontal = 14.dp, vertical = 6.dp),
+                                            alpha = 0.6f
+                                        )
                                     }
                                 }
                             }
@@ -453,15 +470,21 @@ fun AnalyticsScreen(
                             }
                         }
 
-                        // Қаржылық кеңестер (11-дәріс: Material 3 Card, Canvas-сыз)
+                        // Қаржылық кеңестер (Барыс көмекшісі + Material 3 Card)
                         if (uiState.summary.insights.isNotEmpty()) {
                             item(key = "insights_header") {
-                                Text(
-                                    text = stringResource(R.string.analytics_insights_title),
-                                    style = MaterialTheme.typography.titleMedium,
-                                    fontWeight = FontWeight.ExtraBold,
+                                Row(
+                                    verticalAlignment = Alignment.CenterVertically,
                                     modifier = Modifier.padding(top = 4.dp)
-                                )
+                                ) {
+                                    BarysAvatar(size = 32.dp)
+                                    Spacer(Modifier.width(10.dp))
+                                    Text(
+                                        text = stringResource(R.string.analytics_insights_title),
+                                        style = MaterialTheme.typography.titleMedium,
+                                        fontWeight = FontWeight.ExtraBold
+                                    )
+                                }
                             }
                             items(
                                 items = uiState.summary.insights,

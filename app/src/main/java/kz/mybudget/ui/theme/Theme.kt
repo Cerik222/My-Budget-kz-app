@@ -91,17 +91,19 @@ private val DarkColors = darkColorScheme(
     inversePrimary = Teal700
 )
 
-/** Кіріс/шығыс және финтех градиентіне арналған қосымша түстер. */
+/** Кіріс/шығыс және қазақша финтех градиентіне арналған қосымша түстер. */
 @Immutable
 data class MoneyColors(
     val income: Color,
     val expense: Color,
     val incomeContainer: Color = Color(0xFFDCFCE7),
     val expenseContainer: Color = Color(0xFFFEE2E2),
-    val heroStart: Color = Color(0xFF053B30),
-    val heroMid: Color = Color(0xFF0B6E5C),
-    val heroEnd: Color = Color(0xFF14A085),
-    val cardSurface: Color = Color.White
+    val heroStart: Color = Color(0xFF04434A),
+    val heroMid: Color = Color(0xFF0B7268),
+    val heroEnd: Color = Color(0xFF149E8B),
+    val cardSurface: Color = Color.White,
+    val kazakhGold: Color = Color(0xFFF5C542),
+    val kazakhGoldContainer: Color = Color(0xFFFFF8E1)
 ) {
     val heroBrush: Brush
         get() = Brush.linearGradient(colors = listOf(heroStart, heroMid, heroEnd))
@@ -112,10 +114,12 @@ private val LightMoneyColors = MoneyColors(
     expense = ExpenseRed,
     incomeContainer = Color(0xFFDCFCE7),
     expenseContainer = Color(0xFFFEE2E2),
-    heroStart = Color(0xFF053B30),
-    heroMid = Color(0xFF0B6E5C),
-    heroEnd = Color(0xFF14A085),
-    cardSurface = Color(0xFFFFFFFF)
+    heroStart = Color(0xFF04434A),
+    heroMid = Color(0xFF0B7268),
+    heroEnd = Color(0xFF149E8B),
+    cardSurface = Color(0xFFFFFFFF),
+    kazakhGold = Color(0xFFD99B16),
+    kazakhGoldContainer = Color(0xFFFFF8E1)
 )
 
 private val DarkMoneyColors = MoneyColors(
@@ -123,10 +127,12 @@ private val DarkMoneyColors = MoneyColors(
     expense = ExpenseRedDark,
     incomeContainer = Color(0xFF0C3820),
     expenseContainer = Color(0xFF42181A),
-    heroStart = Color(0xFF042B23),
-    heroMid = Color(0xFF0A5749),
-    heroEnd = Color(0xFF0E7C68),
-    cardSurface = Color(0xFF131E1B)
+    heroStart = Color(0xFF042D32),
+    heroMid = Color(0xFF0A5750),
+    heroEnd = Color(0xFF0E7C6C),
+    cardSurface = Color(0xFF131E1B),
+    kazakhGold = Color(0xFFF5C542),
+    kazakhGoldContainer = Color(0xFF2B2410)
 )
 
 val LocalMoneyColors = staticCompositionLocalOf { LightMoneyColors }

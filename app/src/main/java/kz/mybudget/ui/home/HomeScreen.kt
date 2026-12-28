@@ -26,7 +26,6 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.AccountBalanceWallet
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.ArrowDownward
 import androidx.compose.material.icons.filled.ArrowUpward
@@ -89,8 +88,11 @@ import kz.mybudget.domain.model.Category
 import kz.mybudget.domain.model.Transaction
 import kz.mybudget.domain.model.TransactionType
 import kz.mybudget.ui.AppViewModelProvider
+import kz.mybudget.ui.components.BarysAvatar
 import kz.mybudget.ui.components.CategoryIconBadge
 import kz.mybudget.ui.components.EmptyView
+import kz.mybudget.ui.components.KazakhOyuStrip
+import kz.mybudget.ui.components.KazakhOyuWatermark
 import kz.mybudget.ui.components.LoadingView
 import kz.mybudget.ui.components.accentColor
 import kz.mybudget.ui.components.label
@@ -206,20 +208,7 @@ fun HomeScreen(
                 ),
                 title = {
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        Surface(
-                            color = MaterialTheme.colorScheme.primary,
-                            shape = RoundedCornerShape(14.dp),
-                            modifier = Modifier.size(36.dp)
-                        ) {
-                            Box(contentAlignment = Alignment.Center) {
-                                Icon(
-                                    imageVector = Icons.Filled.AccountBalanceWallet,
-                                    contentDescription = null,
-                                    tint = Color.White,
-                                    modifier = Modifier.size(20.dp)
-                                )
-                            }
-                        }
+                        BarysAvatar(size = 40.dp)
                         Spacer(Modifier.width(10.dp))
                         Text(
                             text = stringResource(R.string.app_name),
@@ -284,6 +273,14 @@ fun HomeScreen(
                             income = uiState.income,
                             expense = uiState.expense,
                             currency = uiState.mainCurrency
+                        )
+                    }
+
+                    // Барыс — ұлттық стильдегі қаржы кеңесшісі
+                    item(key = "barys_tip") {
+                        BarysTipBanner(
+                            income = uiState.income,
+                            expense = uiState.expense
                         )
                     }
 
@@ -503,6 +500,7 @@ private fun HeroBalanceCard(
 
     Surface(
         shape = RoundedCornerShape(28.dp),
+        border = BorderStroke(1.2.dp, Color(0xFFF5C542).copy(alpha = 0.45f)),
         shadowElevation = 8.dp,
         modifier = Modifier.fillMaxWidth()
     ) {
@@ -512,24 +510,24 @@ private fun HeroBalanceCard(
                 .background(moneyColors.heroBrush)
                 .clip(RoundedCornerShape(28.dp))
         ) {
-            Box(
+            // Ұлттық «Қошқар мүйіз» ою-өрнегі фоны (алтын реңк)
+            KazakhOyuWatermark(
                 modifier = Modifier
                     .align(Alignment.TopEnd)
-                    .offset(x = 34.dp, y = (-34).dp)
-                    .size(144.dp)
-                    .clip(CircleShape)
-                    .background(Color.White.copy(alpha = 0.08f))
+                    .offset(x = 18.dp, y = (-12).dp)
+                    .size(138.dp),
+                alpha = 0.22f
             )
-            Box(
+            KazakhOyuWatermark(
                 modifier = Modifier
                     .align(Alignment.BottomStart)
-                    .offset(x = (-26).dp, y = 44.dp)
-                    .size(116.dp)
-                    .clip(CircleShape)
-                    .background(Color.White.copy(alpha = 0.06f))
+                    .offset(x = (-24).dp, y = 26.dp)
+                    .size(100.dp),
+                alpha = 0.14f
             )
 
-            Column(modifier = Modifier.fillMaxWidth().padding(20.dp)) {
+            Column(modifier = Modifier.fillMaxWidth()) {
+                Column(modifier = Modifier.fillMaxWidth().padding(start = 20.dp, end = 20.dp, top = 18.dp, bottom = 14.dp)) {
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.SpaceBetween,
@@ -628,6 +626,59 @@ private fun HeroBalanceCard(
                         modifier = Modifier.weight(1f)
                     )
                 }
+                }
+                // Төменгі алтын ою-өрнек жиектемесі
+                KazakhOyuStrip(
+                    modifier = Modifier.padding(horizontal = 14.dp, vertical = 6.dp),
+                    alpha = 0.65f
+                )
+            }
+        }
+    }
+}
+
+/** Басты экрандағы Барыс көмекшісінің қысқаша қаржылық кеңесі. */
+@Composable
+private fun BarysTipBanner(
+    income: Double,
+    expense: Double
+) {
+    val moneyColors = LocalMoneyColors.current
+    val tipText = when {
+        income <= 0.0 -> stringResource(R.string.home_barys_welcome)
+        else -> {
+            val spentPct = ((expense / income) * 100.0).roundToInt().coerceIn(0, 100)
+            val savedPct = (100 - spentPct).coerceAtLeast(0)
+            if (spentPct >= 75) stringResource(R.string.home_barys_warn, spentPct)
+            else stringResource(R.string.home_barys_good, savedPct)
+        }
+    }
+
+    Card(
+        shape = RoundedCornerShape(20.dp),
+        colors = CardDefaults.cardColors(containerColor = moneyColors.kazakhGoldContainer),
+        border = BorderStroke(1.dp, moneyColors.kazakhGold.copy(alpha = 0.45f)),
+        modifier = Modifier.fillMaxWidth()
+    ) {
+        Row(
+            modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 10.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            BarysAvatar(size = 46.dp, borderColor = moneyColors.kazakhGold)
+            Spacer(Modifier.width(12.dp))
+            Column(Modifier.weight(1f)) {
+                Text(
+                    text = stringResource(R.string.home_barys_title),
+                    style = MaterialTheme.typography.labelMedium,
+                    fontWeight = FontWeight.ExtraBold,
+                    color = moneyColors.kazakhGold
+                )
+                Text(
+                    text = tipText,
+                    style = MaterialTheme.typography.bodySmall,
+                    fontWeight = FontWeight.Medium,
+                    color = MaterialTheme.colorScheme.onSurface
+                )
             }
         }
     }
