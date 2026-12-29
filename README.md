@@ -18,6 +18,74 @@
 
 ---
 
+## Архитектура диаграммасы (MVVM + Offline-first)
+
+```mermaid
+flowchart TB
+    subgraph UI["UI қабаты (Jetpack Compose + Material 3)"]
+        W["WelcomeScreen (Барыс / Түлкі)"]
+        H["HomeScreen (Басты)"]
+        A["AddTransactionScreen (Калькулятор)"]
+        AN["AnalyticsScreen (График + Күнтізбе)"]
+        R["RatesScreen (Конвертер + Бағам)"]
+        P["ProfileScreen (3 тіл + Стиль)"]
+    end
+
+    subgraph VM["ViewModel қабаты (StateFlow / SharedFlow / combine)"]
+        VM1["HomeViewModel · AddTransactionViewModel"]
+        VM2["AnalyticsViewModel · RatesViewModel · ProfileViewModel"]
+    end
+
+    subgraph DOM["Domain қабаты (Таза Kotlin)"]
+        D1["Analytics (groupingBy + fold)"]
+        D2["CurrencyConverter · SampleData"]
+    end
+
+    subgraph DATA["Data қабаты (Repository + Offline-first)"]
+        REP1["OfflineTransactionRepository"]
+        REP2["NetworkRatesRepository (retryWithBackoff)"]
+        REP3["PrefsSettingsRepository"]
+    end
+
+    subgraph STORAGE["Дереккөздер (Room + API + WorkManager)"]
+        DB[("Room SQLite (my_budget_kz.db)\n2 кесте: transactions, rates\nMIGRATION_1_2")]
+        API["REST API (Retrofit + OkHttp + Gson)\nopen.er-api.com/v6/latest/USD"]
+        PREFS[("SharedPreferences\nаты, валюта, тіл, маскот")]
+        WM["WorkManager (RatesSyncWorker)\nәр 12 сағат сайын"]
+    end
+
+    UI --> VM
+    VM --> DOM
+    VM --> DATA
+    REP1 --> DB
+    REP2 --> DB
+    REP2 --> API
+    REP3 --> PREFS
+    WM --> REP2
+```
+
+### Дерекқор құрылымы (Room v2 — 2 кесте)
+
+```mermaid
+erDiagram
+    TRANSACTIONS {
+        Long id PK
+        Double amount
+        String currency
+        String type
+        String category
+        String note
+        Long dateMillis
+    }
+    RATES {
+        String code PK
+        Double perUsd
+        Long updatedAtMillis
+    }
+```
+
+---
+
 ## Технологиялық стек және архитектура
 
 Жоба **Kotlin / Android курсының 2–15 дәрістеріне** сәйкес жасалған:
